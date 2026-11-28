@@ -3,6 +3,7 @@ import Layout from './components/Layout'
 import Home from './pages/Home'
 import Services from './pages/Services'
 import Seo from './pages/Seo'
+import Keel from './pages/Keel'
 import About from './pages/About'
 import Portfolio from './pages/Portfolio'
 import ProjectDetail from './pages/ProjectDetail'
@@ -30,6 +31,7 @@ export default function App() {
           {/* Inside Layout but under the Services dropdown in the nav, because it
               is a service page reached from the menu rather than a top-level one. */}
           <Route path="/seo" element={<Seo />} />
+          <Route path="/keel" element={<Keel />} />
           <Route path="/about" element={<About />} />
           <Route path="/portfolio" element={<Portfolio />} />
           <Route path="/portfolio/:slug" element={<ProjectDetail />} />

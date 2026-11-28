@@ -87,10 +87,69 @@ select:-webkit-autofill {
     line-height: 0.9;
   }
 
-  /* Marker-pen highlight behind a word. Sits under the text, not over it. */
+  /* Marker-pen highlight behind a word. Sits under the text, not over it, and
+     sweeps in from the left like a pen stroke. Alpha is set by the variant:
+     a solid block on dark sections, a wash on paper. */
+  .painted {
+    position: relative;
+    display: inline-block;
+    white-space: nowrap;
+  }
+
+  .painted::before {
+    content: '';
+    position: absolute;
+    left: -0.14em;
+    right: -0.1em;
+    bottom: 0.04em;
+    height: 0.44em;
+    border-radius: 2px;
+    background: rgb(var(--fs-accent) / var(--paint-alpha, 0.32));
+    transform-origin: left center;
+    transform: skewX(-9deg) rotate(-0.8deg);
+    animation: fs-paint 0.7s cubic-bezier(0.22, 0.8, 0.2, 1) 0.15s both;
+  }
+
+  .painted-solid {
+    --paint-alpha: 0.95;
+  }
+
+  /* On a dark section the word is ink, so the pen has to cover the whole word
+     rather than underline it — an ink glyph on ink is invisible. */
+  .painted-solid::before {
+    top: 0.03em;
+    bottom: auto;
+    height: 0.97em;
+  }
+
+  .painted > * {
+    position: relative;
+    z-index: 1;
+  }
+
   .marquee-mask {
     mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
     -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   /keel: the jobs cycle
+   The bar is scaled by GSAP from the component, so its resting state has to be
+   empty in CSS — an inline transform would be overwritten on every re-render
+   and the bar would snap back to full width mid-tween.
+   ------------------------------------------------------------------------- */
+.fs-job-bar {
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+@keyframes fs-paint {
+  from {
+    transform: scaleX(0) skewX(-9deg) rotate(-0.8deg);
+  }
+  to {
+    transform: scaleX(1) skewX(-9deg) rotate(-0.8deg);
   }
 }
 
@@ -217,6 +276,11 @@ select:-webkit-autofill {
 @media (prefers-reduced-motion: reduce) {
   .animate-marquee {
     animation: none !important;
+  }
+
+  /* The pen stroke is already finished: no sweep, no waiting. */
+  .painted::before {
+    animation: none;
   }
 }
 

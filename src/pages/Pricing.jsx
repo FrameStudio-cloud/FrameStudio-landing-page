@@ -3,6 +3,10 @@ import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { Link } from 'react-router-dom'
 import { Check, ArrowRight, ExternalLink, Star, Shield } from 'lucide-react'
+import { KEEL_PLANS, KEEL_URL } from '../lib/keel'
+
+/** The Keel plans are shared with `/keel`, so the figures cannot drift. */
+const KEEL_ICONS = { free: Shield, pro: Star }
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -179,40 +183,8 @@ export default function Pricing() {
             </p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5 max-w-3xl mx-auto">
-            {[
-              {
-                id: 'free',
-                name: 'Free',
-                price: '0',
-                icon: Shield,
-                desc: 'Everything you need to run your shop day-to-day.',
-                features: [
-                  'Sales & inventory tracking',
-                  'Service orders & expenses',
-                  'Customer management',
-                  'Stock alerts & reports',
-                  'Invoicing, QR codes & marketing',
-                ],
-              },
-              {
-                id: 'pro',
-                name: 'Pro',
-                price: '1,000',
-                icon: Star,
-                desc: 'Everything in Free plus a website, bots, and advanced tools.',
-                features: [
-                  'Custom website & storefront',
-                  'Keel Assistant',
-                  'M-Pesa STK push & reconciliation',
-                  'Online invoice payments',
-                  'P&L reports & data export',
-                  'AI captions & Telegram bot',
-                  'Website analytics',
-                ],
-                featured: true,
-              },
-            ].map((plan, i) => {
-              const Icon = plan.icon
+            {KEEL_PLANS.map((plan, i) => {
+              const Icon = KEEL_ICONS[plan.id]
               return (
                 <div
                   key={plan.id}
@@ -229,9 +201,9 @@ export default function Pricing() {
                   </div>
                   <div className="mt-4 flex items-baseline gap-1.5">
                     <span className="font-display text-[2rem] font-semibold text-paper tracking-[-0.03em] leading-none">
-                      {plan.price === '0' ? 'Free' : `KSh ${plan.price}`}
+                      {plan.amount === 0 ? 'Free' : `KSh ${plan.amount.toLocaleString('en-KE')}`}
                     </span>
-                    <span className="font-mono text-[11px] text-paper/40">{plan.price === '0' ? 'forever' : '/month'}</span>
+                    <span className="font-mono text-[11px] text-paper/40">{plan.amount === 0 ? 'forever' : plan.period}</span>
                   </div>
                   <p className="text-sm text-paper/55 mt-3 leading-relaxed">{plan.desc}</p>
                   <ul className="mt-6 space-y-3 flex-1">
@@ -243,7 +215,7 @@ export default function Pricing() {
                     ))}
                   </ul>
                   <a
-                    href="https://keel.framestudio.co.ke"
+                    href={KEEL_URL}
                     target="_blank"
                     rel="noopener noreferrer"
                     className={`mt-8 inline-flex items-center justify-center gap-2 text-sm font-semibold px-6 py-3.5 rounded-full transition-all ${

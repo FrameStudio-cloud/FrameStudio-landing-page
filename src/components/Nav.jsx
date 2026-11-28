@@ -32,6 +32,11 @@ const navItems = [
         label: 'SEO & visibility',
         desc: 'Search, Maps and what the AI answers say',
       },
+      {
+        to: '/keel',
+        label: 'Keel — shop dashboard',
+        desc: 'Our own product: till, stock and M-Pesa',
+      },
       // Planned — flip a `soon` entry into a `to` the day its route ships.
       // { label: 'Care plans', desc: 'Monthly work after launch', soon: true },
     ],

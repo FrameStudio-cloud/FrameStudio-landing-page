@@ -21,13 +21,14 @@ Tokens live in `tailwind.config.js` (colors, fonts, marquee keyframes) and
 | `accent` | themed (see below) | **Action + emphasis only** |
 
 **The accent is themeable.** Values are CSS channels in `src/index.css`:
-`:root` is lime `198 242 78`, `.theme-vermilion` is `255 90 54`. Tailwind's
-`accent` colour reads those vars, so `bg-accent`, `text-accent`,
-`border-accent/40` all follow the active theme. `src/components/Layout.jsx`
-maps a route to a theme class (`ACCENT_THEMES`); the class sits on the Layout
-root so nav, page and footer switch together. To change the site accent, change
-`:root`. To add a challenger, add a `.theme-*` block and a route entry.
-Current state: `/` is lime, **`/pricing` is vermilion for comparison**.
+`:root` is vermilion `255 90 54`, and a route can override it with a
+`.theme-*` class. Tailwind's `accent` colour reads those vars, so `bg-accent`,
+`text-accent`, `border-accent/40` all follow the active theme.
+`src/components/Layout.jsx` maps a route to a theme class (`ACCENT_THEMES`);
+the class sits on the Layout root so nav, page and footer switch together. To
+change the site accent, change `:root`. To run a route on a challenger, add a
+`.theme-*` block and a route entry. Current state: **vermilion everywhere**,
+`ACCENT_THEMES` is empty (`/pricing` is no longer a lime comparison).
 
 Rules that keep it from looking cheap:
 
@@ -123,6 +124,7 @@ HTML the server returns.
 | `/` | Home | `src/pages/Home.jsx` (Hero + Services + WhyUs + CTA) |
 | `/services` | Services | `src/pages/Services.jsx` |
 | `/seo` | SEO | `src/pages/Seo.jsx` — in the Services dropdown |
+| `/keel` | Keel | `src/pages/Keel.jsx` — the studio's page about its own product (see below) |
 | `/about` | About | `src/pages/About.jsx` |
 | `/portfolio` | Portfolio | `src/pages/Portfolio.jsx` (only Keel project) |
 | `/developers` | Developers | `src/pages/Developers.jsx` — cite-ui showcase (see below) |
@@ -238,6 +240,54 @@ Rules that must survive edits:
   kept in case the static band is ever wanted back. It is not rendered today.
 - Charts are SVG/DOM with GSAP entrances that skip under `prefers-reduced-motion`;
   no chart library, no screenshot of a dashboard.
+
+## Keel Page (`/keel`)
+
+The studio's page about its own product. Keel has a full site at
+`keel.framestudio.co.ke` — features, FAQ, help centre, use cases. `/keel` does
+**not** repeat any of it: it is proof, story and the offer, and it links out for
+detail. Two copies of the same copy would compete in search and drift in a month.
+
+- `src/lib/keel.js` — the plan figures, the four jobs, the spec sheet and the
+  storefront links. **`/pricing` imports `KEEL_PLANS` from here**, so the two
+  pages cannot disagree about what Keel costs. Change the price once.
+- `src/components/keel/` — `ShotFrame` (browser chrome around a real capture),
+  `AssistantDemo` (a drawn conversation, labelled sample), `StkSteps` (M-Pesa as
+  three objects), `SpecSheet` (the engineering in the label voice), `Ticker`
+  (the dashboard's figures moving), `ArtefactCards` (the four places a shop's
+  system lives, in the accent) and `Painted` (a keyword on a marker block).
+- `Painted` is the page's one type trick: the word switches to Instrument Serif
+  italic and a block sweeps in behind it. On ink sections use `solid` — an ink
+  glyph on ink is invisible unless the block covers the whole word. One per
+  headline; two reads as a highlighter leak.
+- `JobsCycle` advances the four jobs on its own with a filling bar under the
+  current row, and the current row is a step larger. It carries the same
+  obligations as `LiveDemo`: a **Pause** button (WCAG 2.2.2), no timer and no
+  bars under `prefers-reduced-motion` (all four rows render at full strength),
+  and it stops when the section is off screen. The bars are GSAP-owned — never
+  give `.fs-job-bar` an inline transform or a re-render will snap it to full
+  width mid-tween.
+- `public/keel/dashboard.webp` is a real capture of the product, downloaded from
+  Keel's own marketing site, shown in `ShotFrame` with the address bar in React.
+  Replace it when the dashboard changes; always caption which shop is on screen.
+
+Rules that must survive edits:
+
+- **No testimonials.** The quotes on the product site are placeholders, so none
+  of them appear here. Do not invent customers, quotes or metrics — no "3×
+  sales", no "save 10 hours a week".
+- Nothing in the section copy may claim more than the product site does. If a
+  feature is "coming soon" there, it is not in a price card here.
+- The assistant section and the STK amounts are **sample data**, and both say so
+  under the object. A chat that looks live will be read as live.
+- The page carries `SoftwareApplication` JSON-LD with the two plans. This is the
+  one page on the site where rich results are likely, so keep the offers in step
+  with `KEEL_PLANS`.
+- It opens dark and alternates ink / paper / cream, one accent word per
+  headline, and every section reveal is `data-reveal` (skipped under
+  `prefers-reduced-motion`, where the finished state is what renders).
+- "Not for you if…" stays. Naming what Keel does not do is the part that makes
+  the rest believable.
 
 ## Public Invoice Page (`/invoice/:token`)
 
