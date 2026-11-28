@@ -267,6 +267,13 @@ detail. Two copies of the same copy would compete in search and drift in a month
   and it stops when the section is off screen. The bars are GSAP-owned — never
   give `.fs-job-bar` an inline transform or a re-render will snap it to full
   width mid-tween.
+- The mascot appears twice, deliberately. In the assistant section it sits in a
+  sticky column (`#assistant`, no `overflow-hidden` on that section or sticky
+  dies) so it stays with you while you read the exchange. Elsewhere on the page
+  `Companion` floats bottom-left once you are past the hero and hides while the
+  assistant section is on screen, so there are never two faces at once. It is
+  desktop-only — on a phone that corner belongs to the chat launcher — and
+  clicking it jumps to `#assistant`.
 - `public/keel/dashboard.webp` is a real capture of the product, downloaded from
   Keel's own marketing site, shown in `ShotFrame` with the address bar in React.
   Replace it when the dashboard changes; always caption which shop is on screen.

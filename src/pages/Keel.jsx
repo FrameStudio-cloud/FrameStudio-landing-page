@@ -3,6 +3,7 @@ import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { Link } from 'react-router-dom'
 import { ArrowRight, ArrowUpRight, Check, ExternalLink, MessageCircle } from 'lucide-react'
+import { Mascot } from 'framestudio-mascot/react'
 import ShotFrame from '../components/keel/ShotFrame'
 import AssistantDemo from '../components/keel/AssistantDemo'
 import StkSteps from '../components/keel/StkSteps'
@@ -11,6 +12,7 @@ import Painted from '../components/keel/Painted'
 import Ticker from '../components/keel/Ticker'
 import ArtefactCards from '../components/keel/ArtefactCards'
 import JobsCycle from '../components/keel/JobsCycle'
+import Companion from '../components/keel/Companion'
 import {
   KEEL_CASE_STUDY,
   KEEL_JOBS,
@@ -216,21 +218,50 @@ export default function Keel() {
         </div>
       </section>
 
-      {/* The assistant --------------------------------------------------------- */}
-      <section className="relative overflow-hidden bg-ink py-20 md:py-28">
-        <div className="absolute inset-0 bg-[radial-gradient(90%_80%_at_80%_10%,#1a0e0a_0%,#0b0b0b_60%)]" />
+      {/* The assistant. No `overflow-hidden` here on purpose: it would make the
+          sticky mascot column stick to the section instead of the viewport. */}
+      <section id="assistant" className="relative scroll-mt-24 bg-ink py-20 md:py-28">        <div className="absolute inset-0 bg-[radial-gradient(90%_80%_at_80%_10%,#1a0e0a_0%,#0b0b0b_60%)]" />
         <div className="relative z-10 mx-auto max-w-[1400px] px-6 md:px-10 lg:px-16">
-          <div data-reveal className="max-w-2xl">
-            <h2 className="font-display text-[2rem] font-semibold leading-[1.05] tracking-[-0.03em] text-paper text-balance md:text-4xl">
-              Ask it like you would ask <Painted solid>yourself</Painted>.
-            </h2>
-            <p className="mt-5 text-lg leading-relaxed text-paper/60">
-              It reads your dashboard, answers in shillings and units, and asks before it writes.
-            </p>
-          </div>
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14">
+            {/* The mascot is the assistant's face, and it stays with you: the
+                column is sticky, so it is still on screen while you read the
+                exchange rather than scrolling away at the first paragraph. */}
+            <div className="lg:col-span-4">
+              <div className="flex items-start gap-5 lg:sticky lg:top-24 lg:flex-col lg:gap-6">
+                <Mascot
+                  size={140}
+                  variant="accent"
+                  mood="idle"
+                  interactive
+                  label="Keel Assistant"
+                  className="shrink-0"
+                />
+                <div className="lg:mt-1">
+                  <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-paper/45">
+                    Keel Assistant
+                  </p>
+                  <p className="mt-2 max-w-[24ch] text-[13.5px] leading-relaxed text-paper/50">
+                    Ask it about the shop. It knows the numbers.
+                  </p>
+                </div>
+              </div>
+            </div>
 
-          <div data-reveal className="mt-12">
-            <AssistantDemo />
+            <div className="lg:col-span-8">
+              <div data-reveal>
+                <h2 className="font-display text-[2rem] font-semibold leading-[1.05] tracking-[-0.03em] text-paper text-balance md:text-4xl">
+                  Ask it like you would ask <Painted solid>yourself</Painted>.
+                </h2>
+                <p className="mt-5 max-w-xl text-lg leading-relaxed text-paper/60">
+                  It reads your dashboard, answers in shillings and units, and asks before it
+                  writes.
+                </p>
+              </div>
+
+              <div data-reveal className="mt-10">
+                <AssistantDemo />
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -528,6 +559,10 @@ export default function Keel() {
           </div>
         </div>
       </section>
+
+      {/* The mascot that follows you down the page, except while the assistant
+          section is on screen — that one has its own. */}
+      <Companion />
     </div>
   )
 }
