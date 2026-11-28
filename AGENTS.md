@@ -270,6 +270,10 @@ detail. Two copies of the same copy would compete in search and drift in a month
 - `public/keel/dashboard.webp` is a real capture of the product, downloaded from
   Keel's own marketing site, shown in `ShotFrame` with the address bar in React.
   Replace it when the dashboard changes; always caption which shop is on screen.
+- `public/logos/keel-icon.webp` is Keel's app icon as published (1254px, white
+  background). `public/logos/keel-mark.png` is the same mark cropped to its
+  bounds and keyed to transparency for the nav, where it sits in the fixed icon
+  slot of the Services dropdown. Regenerate the crop if the icon changes.
 
 Rules that must survive edits:
 

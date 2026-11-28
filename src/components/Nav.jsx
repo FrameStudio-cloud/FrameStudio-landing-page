@@ -36,6 +36,7 @@ const navItems = [
         to: '/keel',
         label: 'Keel — shop dashboard',
         desc: 'Our own product: till, stock and M-Pesa',
+        icon: '/logos/keel-mark.png',
       },
       // Planned — flip a `soon` entry into a `to` the day its route ships.
       // { label: 'Care plans', desc: 'Monthly work after launch', soon: true },
@@ -200,11 +201,20 @@ export default function Nav() {
                       key={child.to}
                       to={child.to}
                       className={({ isActive }) =>
-                        `mobile-link text-sm transition-colors ${
+                        `mobile-link inline-flex items-center gap-1.5 text-sm transition-colors ${
                           isActive ? 'text-accent' : 'text-paper/40 hover:text-paper/75'
                         }`
                       }
                     >
+                      {child.icon ? (
+                        <img
+                          src={child.icon}
+                          alt=""
+                          width={13}
+                          height={13}
+                          className="h-3.5 w-3.5 shrink-0 object-contain"
+                        />
+                      ) : null}
                       {child.label}
                     </NavLink>
                   ))}

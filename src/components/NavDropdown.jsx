@@ -137,15 +137,30 @@ export default function NavDropdown({ label, items, transparent }) {
                 ref={index === 0 ? firstLinkRef : undefined}
                 className="group block rounded-xl px-3 py-2.5 transition-colors hover:bg-ink/[0.045] focus:bg-ink/[0.045] focus:outline-none"
               >
-                <span className="flex items-center gap-2 font-display text-[14px] font-semibold tracking-[-0.01em] text-ink">
-                  {item.label}
-                  {item.to === location.pathname ? (
-                    <span className="h-1 w-1 rounded-full bg-accent" aria-hidden="true" />
-                  ) : null}
+                <span className="flex items-start gap-2">
+                  {/* A fixed slot, empty for items without a mark, so every label
+                      and description starts on the same left edge. */}
+                  <span
+                    className="mt-[3px] flex h-4 w-4 shrink-0 items-center justify-center"
+                    aria-hidden="true"
+                  >
+                    {item.icon ? (
+                      <img src={item.icon} alt="" width={16} height={16} className="h-4 w-4 object-contain" />
+                    ) : null}
+                  </span>
+
+                  <span className="min-w-0">
+                    <span className="flex items-center gap-2 font-display text-[14px] font-semibold tracking-[-0.01em] text-ink">
+                      {item.label}
+                      {item.to === location.pathname ? (
+                        <span className="h-1 w-1 rounded-full bg-accent" aria-hidden="true" />
+                      ) : null}
+                    </span>
+                    {item.desc ? (
+                      <span className="mt-0.5 block text-[12px] leading-snug text-ink-faint">{item.desc}</span>
+                    ) : null}
+                  </span>
                 </span>
-                {item.desc ? (
-                  <span className="mt-0.5 block text-[12px] leading-snug text-ink-faint">{item.desc}</span>
-                ) : null}
               </Link>
             ),
           )}
