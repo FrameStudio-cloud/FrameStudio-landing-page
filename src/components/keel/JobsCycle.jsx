@@ -55,7 +55,8 @@ export default function JobsCycle({ jobs }) {
     // owns these transforms, so React must never render an inline one — a
     // re-render mid-tween would snap the bar to full width.
     gsap.set(bars, { scaleX: 0 })
-    gsap.set(bars.slice(0, index), { scaleX: 1 })
+    const done = bars.slice(0, index)
+    if (done.length) gsap.set(done, { scaleX: 1 })
 
     if (reduced || paused || !inView) return undefined
 
