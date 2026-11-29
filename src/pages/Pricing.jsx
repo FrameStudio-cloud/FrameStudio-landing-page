@@ -1,76 +1,176 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { Link } from 'react-router-dom'
 import { Check, ArrowRight, ExternalLink, Star, Shield } from 'lucide-react'
 import { KEEL_PLANS, KEEL_URL } from '../lib/keel'
+import { loadPricing } from '../lib/pricingApi'
 
 /** The Keel plans are shared with `/keel`, so the figures cannot drift. */
 const KEEL_ICONS = { free: Shield, pro: Star }
 
 gsap.registerPlugin(ScrollTrigger)
 
-const plans = [
-  {
-    name: 'Mini Catalogue',
-    price: '7,000',
-    period: '/project',
-    desc: 'For businesses that want to showcase products online.',
-    features: [
-      'Up to 20 product listings, each with an image, name, price and short description.',
-      'Product catalogue with category organization, if included in your build.',
-      'WhatsApp enquiry links for customers to ask about products.',
-      'Mobile-friendly layout and basic SEO setup.',
-      'Contact details and social media links.',
-    ],
-    cta: 'Get Started',
-    featured: false,
-  },
-  {
-    name: 'Starter',
-    price: '15,000',
-    period: '/project',
-    desc: 'For businesses that need a complete online presence.',
-    features: [
-      'Up to five agreed pages, such as Home, About, Services, Gallery and Contact.',
-      'Responsive design for phones, tablets and desktops.',
-      'Contact form and WhatsApp enquiry link.',
-      'Basic on-page SEO, including page titles and descriptions.',
-      'One month of post-launch support.',
-    ],
-    cta: 'Get Started',
-    featured: false,
-  },
-  {
-    name: 'Business',
-    price: '35,000',
-    period: '/project',
-    desc: 'For businesses ready to automate and improve their online operations.',
-    features: [
-      'Up to 10 agreed pages, or a defined dashboard-based application.',
-      'Telegram bot integration for an agreed business workflow.',
-      'M-Pesa payment integration, subject to the required account and payment provider setup.',
-      'Advanced SEO configuration and analytics integration.',
-      'Three months of post-launch support.',
-      'Priority email support.',
-    ],
-    cta: 'Most Popular',
-    featured: true,
-  },
-  {
-    name: 'Custom',
-    price: "Let's Talk",
-    period: '',
-    desc: 'Complex projects, ongoing automation, or multi-system integrations.',
-    features: ['Custom scope & timeline', 'Dedicated project manager', 'Full API integrations', 'Staff training & documentation', 'Ongoing maintenance', 'SLA guarantee'],
-    cta: 'Contact Us',
-    featured: false,
-  },
-]
+/**
+ * How many cards fit the grid.
+ *
+ * The list used to be four packages in code, so four columns was the only shape
+ * it could have. Now the count comes from the dashboard, and two prices in a
+ * four-column grid read as a layout mistake. Named classes, not a template
+ * string, because Tailwind cannot see a class it has to build at runtime.
+ */
+const COLUMNS = {
+  1: 'lg:grid-cols-1',
+  2: 'sm:grid-cols-2 lg:grid-cols-2',
+  3: 'sm:grid-cols-2 lg:grid-cols-3',
+}
+const columnsFor = (count) => COLUMNS[count] || 'sm:grid-cols-2 lg:grid-cols-4'
+
+/** "Mini Catalogue" → "mini-catalogue", the value `/contact?plan=` expects. */
+const planSlug = (name) =>
+  String(name || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+
+/**
+ * One price, as published.
+ *
+ * Every figure and every word here comes from `get_public_pricing()`: the price
+ * is `price_label`, already spoken the same way the dashboard says it ("KSh
+ * 7,000", "From KSh 10,000", "KSh 25,000 – 60,000", "Let's talk"), so this page
+ * never formats money itself. That is the point of the move — one place decides
+ * what a build costs, and the site only prints it.
+ */
+function PriceCard({ item, index, featuredStyle = true }) {
+  const dark = item.featured && featuredStyle
+  const slug = planSlug(item.name)
+
+  return (
+    <div
+      data-price-card
+      className={`relative rounded-3xl p-7 flex flex-col transition-colors duration-300 ${
+        dark
+          ? 'bg-ink text-paper border border-accent/70'
+          : 'bg-paper text-ink border border-ink/10 hover:border-ink/25'
+      }`}
+    >
+      {item.badge && (
+        <div className="absolute -top-3 left-7 bg-accent text-ink font-mono text-[10px] uppercase tracking-[0.18em] px-3 py-1 rounded-full">
+          {item.badge}
+        </div>
+      )}
+
+      <div className="flex items-start justify-between mb-5">
+        <h3 className="font-display text-lg font-semibold tracking-[-0.01em]">{item.name}</h3>
+        <span
+          className={`font-mono text-[10px] tracking-[0.2em] pt-1 ${
+            dark ? 'text-paper/25' : 'text-ink/25'
+          }`}
+        >
+          {String(index + 1).padStart(2, '0')}
+        </span>
+      </div>
+
+      <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
+        <span className="font-display text-[2rem] font-semibold tracking-[-0.03em] leading-none">
+          {item.price_label}
+        </span>
+        {item.period_label && (
+          <span className={`font-mono text-[10px] ${dark ? 'text-paper/40' : 'text-ink/40'}`}>
+            {item.period_label}
+          </span>
+        )}
+      </div>
+
+      {item.price_note && (
+        <p className={`mt-1.5 font-mono text-[10px] ${dark ? 'text-paper/40' : 'text-ink/40'}`}>
+          {item.price_note}
+        </p>
+      )}
+
+      {item.summary && (
+        <p className={`text-sm mt-3 leading-relaxed ${dark ? 'text-paper/55' : 'text-ink-soft'}`}>
+          {item.summary}
+        </p>
+      )}
+
+      <ul className="mt-6 space-y-3 flex-1">
+        {(item.features || []).map((feature, i) => (
+          <li
+            key={`${feature}-${i}`}
+            className={`flex items-start gap-3 text-sm leading-relaxed ${
+              dark ? 'text-paper/70' : 'text-ink-soft'
+            }`}
+          >
+            <Check
+              size={15}
+              strokeWidth={3}
+              className={`mt-0.5 shrink-0 ${dark ? 'text-accent' : 'text-ink/30'}`}
+            />
+            {feature}
+          </li>
+        ))}
+      </ul>
+
+      <Link
+        to={`/contact?plan=${slug}`}
+        className={`mt-8 inline-flex items-center justify-center gap-2 text-sm font-semibold px-6 py-3.5 rounded-full transition-all ${
+          dark
+            ? 'bg-accent text-ink hover:bg-accent-deep'
+            : 'bg-ink text-paper hover:bg-ink/90'
+        }`}
+      >
+        {item.cta_label || 'Get started'} <ArrowRight size={16} />
+      </Link>
+    </div>
+  )
+}
+
+/** The shape of a card while the list is on its way, so the page does not jump. */
+function PriceCardSkeleton() {
+  return (
+    <div className="rounded-3xl p-7 bg-paper border border-ink/10 animate-pulse">
+      <div className="h-5 w-2/5 rounded bg-ink/10" />
+      <div className="mt-6 h-8 w-3/5 rounded bg-ink/10" />
+      <div className="mt-4 h-4 w-full rounded bg-ink/[0.07]" />
+      <div className="mt-8 space-y-3">
+        {[0, 1, 2, 3].map((row) => (
+          <div key={row} className="h-3 w-4/5 rounded bg-ink/[0.07]" />
+        ))}
+      </div>
+      <div className="mt-8 h-12 w-full rounded-full bg-ink/10" />
+    </div>
+  )
+}
 
 export default function Pricing() {
   const sectionRefs = useRef([])
+  const gridRef = useRef(null)
+  const [pricing, setPricing] = useState({ status: 'loading', categories: [] })
 
+  useEffect(() => {
+    let alive = true
+    loadPricing()
+      .then((next) => {
+        if (!alive) return
+        if (next.status === 'error' || next.status === 'unavailable') {
+          // Loud in the console, quiet on the page: a visitor does not need our
+          // infrastructure problems, but somebody reporting "the prices are
+          // missing" does.
+          console.warn(`[pricing] ${next.status}: ${next.reason || 'no reason given'}`)
+        }
+        setPricing(next)
+      })
+      .catch(() => {
+        if (alive) setPricing({ status: 'error', categories: [] })
+      })
+    return () => {
+      alive = false
+    }
+  }, [])
+
+  // The blocks that were always static — Keel and the FAQ.
   useEffect(() => {
     const ctx = gsap.context(() => {
       sectionRefs.current.forEach((el) => {
@@ -86,10 +186,35 @@ export default function Pricing() {
     return () => ctx.revert()
   }, [])
 
+  // The cards arrive after the fetch, so this effect runs on the answer rather
+  // than on mount. Queried from the container instead of collected through a
+  // ref array: cards now come grouped by category, and an index that restarts
+  // per group would animate the wrong ones.
+  useEffect(() => {
+    if (pricing.status !== 'ok' || !gridRef.current) return
+    const cards = Array.from(gridRef.current.querySelectorAll('[data-price-card]'))
+    if (cards.length === 0) return
+
+    const ctx = gsap.context(() => {
+      cards.forEach((el, i) => {
+        gsap.fromTo(el,
+          { y: 40, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.8, ease: 'power3.out', delay: i * 0.05,
+            scrollTrigger: { trigger: el, start: 'top 85%', toggleActions: 'play none none reverse' },
+          }
+        )
+      })
+    }, gridRef)
+
+    return () => ctx.revert()
+  }, [pricing.status])
+
+  const multipleLists = pricing.categories.length > 1
+
   return (
     <>
         <title>Pricing — FrameStudio | Affordable Digital Solutions for Kenyan SMEs</title>
-        <meta name="description" content="Transparent pricing for Kenyan SMEs. Websites from KSh 15,000, WhatsApp bots from KSh 25,000, dashboards from KSh 10,000. No hidden fees." />
+        <meta name="description" content="Transparent pricing for Kenyan SMEs — websites, WhatsApp bots, dashboards and AI builds. No hidden fees, no surprises." />
         <link rel="canonical" href="https://www.framestudio.co.ke/pricing" />
 
       <section className="relative pt-28 pb-20 md:pt-36 md:pb-24 bg-ink overflow-hidden">
@@ -111,62 +236,58 @@ export default function Pricing() {
 
       <section className="py-20 md:py-28 bg-paper">
         <div className="max-w-[1400px] mx-auto px-6 md:px-10 lg:px-16">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 max-w-6xl mx-auto">
-            {plans.map((plan, i) => (
-              <div
-                key={plan.name}
-                ref={(el) => (sectionRefs.current[i] = el)}
-                className={`relative rounded-3xl p-7 flex flex-col transition-colors duration-300 ${
-                  plan.featured
-                    ? 'bg-ink text-paper border border-accent/70'
-                    : 'bg-paper text-ink border border-ink/10 hover:border-ink/25'
-                }`}
-              >
-                {plan.featured && (
-                  <div className="absolute -top-3 left-7 bg-accent text-ink font-mono text-[10px] uppercase tracking-[0.18em] px-3 py-1 rounded-full">
-                    Most popular
-                  </div>
-                )}
+          {pricing.status === 'loading' && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 max-w-6xl mx-auto">
+              {[0, 1, 2, 3].map((card) => (
+                <PriceCardSkeleton key={card} />
+              ))}
+            </div>
+          )}
 
-                <div className="flex items-start justify-between mb-5">
-                  <h3 className="font-display text-lg font-semibold tracking-[-0.01em]">{plan.name}</h3>
-                  <span className={`font-mono text-[10px] tracking-[0.2em] pt-1 ${plan.featured ? 'text-paper/25' : 'text-ink/25'}`}>
-                    0{i + 1}
-                  </span>
-                </div>
-
-                <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
-                  <span className="font-display text-[2rem] font-semibold tracking-[-0.03em] leading-none whitespace-nowrap">
-                    {plan.price === "Let's Talk" ? plan.price : `KSh ${plan.price}`}
-                  </span>
-                  {plan.period && (
-                    <span className={`font-mono text-[10px] ${plan.featured ? 'text-paper/40' : 'text-ink/40'}`}>{plan.period}</span>
+          {pricing.status === 'ok' && (
+            <div ref={gridRef} className="space-y-16">
+              {pricing.categories.map((category) => (
+                <div key={category.name}>
+                  {/* One list needs no heading — the page was a single grid until
+                      the dashboard could hold more, and it should still read
+                      like one. A second list is when a heading earns its line. */}
+                  {multipleLists && (
+                    <h2 className="font-display text-xl md:text-2xl font-semibold text-ink tracking-[-0.02em] mb-7">
+                      {category.name}
+                    </h2>
                   )}
+                  <div
+                    className={`grid grid-cols-1 ${columnsFor(category.items.length)} gap-5 max-w-6xl mx-auto`}
+                  >
+                    {category.items.map((item, index) => (
+                      <PriceCard key={item.name} item={item} index={index} />
+                    ))}
+                  </div>
                 </div>
-                <p className={`text-sm mt-3 leading-relaxed ${plan.featured ? 'text-paper/55' : 'text-ink-soft'}`}>{plan.desc}</p>
+              ))}
+            </div>
+          )}
 
-                <ul className="mt-6 space-y-3 flex-1">
-                  {plan.features.map((f) => (
-                    <li key={f} className={`flex items-start gap-3 text-sm leading-relaxed ${plan.featured ? 'text-paper/70' : 'text-ink-soft'}`}>
-                      <Check size={15} strokeWidth={3} className={`mt-0.5 shrink-0 ${plan.featured ? 'text-accent' : 'text-ink/30'}`} />
-                      {f}
-                    </li>
-                  ))}
-                </ul>
-
-                <Link
-                  to={`/contact?plan=${plan.name.toLowerCase().replace(' ', '-')}`}
-                  className={`mt-8 inline-flex items-center justify-center gap-2 text-sm font-semibold px-6 py-3.5 rounded-full transition-all ${
-                    plan.featured
-                      ? 'bg-accent text-ink hover:bg-accent-deep'
-                      : 'bg-ink text-paper hover:bg-ink/90'
-                  }`}
-                >
-                  {plan.cta} <ArrowRight size={16} />
-                </Link>
-              </div>
-            ))}
-          </div>
+          {pricing.status !== 'ok' && pricing.status !== 'loading' && (
+            <div className="max-w-2xl mx-auto rounded-3xl border border-ink/10 bg-paper px-8 py-12 text-center">
+              <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-ink/40">
+                Price list
+              </p>
+              <h2 className="mt-4 font-display text-2xl md:text-3xl font-semibold text-ink tracking-[-0.02em] text-balance">
+                Every project is priced individually
+              </h2>
+              <p className="mt-4 text-ink-soft text-sm leading-relaxed">
+                Tell us what you need and you get a written scope and a fixed figure before anything
+                starts — and no figure on this page is a surprise once work begins.
+              </p>
+              <Link
+                to="/contact"
+                className="mt-7 inline-flex items-center justify-center gap-2 text-sm font-semibold px-6 py-3.5 rounded-full bg-ink text-paper hover:bg-ink/90 transition-all"
+              >
+                Start with a conversation <ArrowRight size={16} />
+              </Link>
+            </div>
+          )}
         </div>
       </section>
 
