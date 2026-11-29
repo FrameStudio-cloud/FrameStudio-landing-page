@@ -575,8 +575,21 @@ npm run dev            # Vite dev server
 npm run build          # Production build (Vite/Rolldown)
 npm run build:prerender # Build + prerender all routes (Puppeteer)
 npm run prerender      # Prerender only (after build)
+npm run seo:audit      # Crawl dist/ and report head-tag problems
 npm run lint           # ESLint
 ```
+
+**Prerendering on Vercel.** The build image has no system Chrome and none of the
+shared libraries (`libnspr4.so`) that the browser Puppeteer downloads needs, so
+`prerender.js` launches in this order: local Puppeteer → `PUPPETEER_EXECUTABLE_PATH`
+or a system binary → **`@sparticuz/chromium`**, a build with those libraries
+statically linked. The third is Linux-only and imported lazily, so a Windows or
+macOS machine never loads it. `vercel.json` no longer installs Chrome first —
+it cannot start, and downloading it only added build time.
+
+If all three fail, the build **fails** (unless `PRERENDER_OPTIONAL=1`). That is
+deliberate: a shell-only deploy has no titles, no canonicals and nothing for a
+crawler, and once shipped that way for weeks before anyone noticed.
 
 ## Dependencies
 

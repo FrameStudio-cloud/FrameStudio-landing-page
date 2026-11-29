@@ -267,6 +267,27 @@ async function prerender() {
         // try the next candidate
       }
     }
+
+    // Last resort on Linux build images. Vercel has no system Chrome, and the
+    // browser Puppeteer downloads needs shared libraries its image does not
+    // carry (`libnspr4.so: cannot open shared object file`). @sparticuz/chromium
+    // ships a build with those linked in; it is Linux-only, so it is imported
+    // here rather than at the top of the file, and never on a developer's Mac or
+    // Windows machine.
+    if (!browser && process.platform === 'linux') {
+      try {
+        const { default: chromium } = await import('@sparticuz/chromium')
+        browser = await puppeteer.launch({
+          args: [...chromium.args, '--no-sandbox', '--disable-setuid-sandbox'],
+          defaultViewport: chromium.defaultViewport,
+          executablePath: await chromium.executablePath(),
+          headless: 'shell',
+        })
+        console.log('  launched with @sparticuz/chromium')
+      } catch (err) {
+        launchError = err
+      }
+    }
   }
 
   if (!browser) {
