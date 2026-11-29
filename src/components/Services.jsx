@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { Globe, Bot, BarChart3, Check, ArrowUpRight } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { Globe, Bot, BarChart3, Check, ArrowRight, ArrowUpRight } from 'lucide-react'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -9,21 +10,24 @@ const services = [
   {
     icon: Globe,
     title: 'Websites',
+    href: '/services/websites',
     items: ['E-commerce stores', 'Mobile-optimised designs', 'SEO & Google-ready', 'M-Pesa integration'],
   },
   {
     icon: Bot,
     title: 'Bots & Automation',
+    href: '/services/whatsapp-bots',
     items: [
       'Table availability bots — restaurants, cafés & shops never miss a booking',
       'Appointment bots — reservations taken 24/7 while you focus on service',
       'FAQ bots — instant answers to the questions customers ask most',
-      'Live on Telegram, SMS, and your website',
+      'Live on WhatsApp, Telegram and your site',
     ],
   },
   {
     icon: BarChart3,
     title: 'Dashboards',
+    href: '/keel',
     items: ['Inventory tracking', 'Sales analytics', 'Real-time reporting', 'Multi-shop management'],
   },
 ]
@@ -130,6 +134,17 @@ export default function Services() {
                     </li>
                   ))}
                 </ul>
+                <Link
+                  to={service.href}
+                  className="group/link mt-7 inline-flex items-center gap-1.5 text-sm font-semibold text-ink transition-colors hover:text-accent"
+                >
+                  See how it works
+                  <ArrowRight
+                    size={14}
+                    className="transition-transform group-hover/link:translate-x-0.5"
+                    aria-hidden="true"
+                  />
+                </Link>
               </div>
             )
           })}

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { createClient } from '@supabase/supabase-js'
+import { normalizeDesignRow } from './designs'
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
@@ -16,12 +17,15 @@ function normalize(row) {
   return {
     slug: row.slug,
     title: row.title,
+    // Older rows predate the column; they are all whole builds.
+    kind: row.kind === 'design' ? 'design' : 'project',
     category: row.category,
     excerpt: row.excerpt,
     date: row.date,
     tags: Array.isArray(row.tags) ? row.tags : [],
     liveUrl: row.live_url || '',
     coverPalette: row.cover_palette ?? 0,
+    coverFit: row.cover_fit === 'contain' ? 'contain' : 'cover',
     screenshots: Array.isArray(row.screenshots) ? row.screenshots : [],
     palette: Array.isArray(row.palette) ? row.palette : [],
     fonts: Array.isArray(row.fonts) ? row.fonts : [],
@@ -30,32 +34,51 @@ function normalize(row) {
   }
 }
 
-export async function fetchProjects() {
+/**
+ * One read for both shelves.
+ *
+ * Projects and designs share `portfolio_projects` and differ only by `kind`, so
+ * fetching them separately would mean two round trips for one page. The split
+ * happens here, once, and both hooks read the same cache.
+ *
+ * There is no seed list behind this: the dashboard is the only source. An empty
+ * designs array means the shelf is empty, which is a valid state until something
+ * is published.
+ */
+export async function fetchPortfolio() {
   if (cache) return cache
   if (inflight) return inflight
+
   inflight = (async () => {
     try {
       if (client) {
         const { data, error } = await client
           .from('portfolio_projects')
-          .select('slug, title, category, excerpt, date, tags, live_url, cover_palette, screenshots, palette, fonts, stack, story, published, site')
+          .select('slug, title, kind, category, excerpt, date, tags, live_url, cover_palette, cover_fit, screenshots, palette, fonts, stack, story, published, site')
           .eq('published', true)
           .in('site', ['framestudio', 'all'])
           .order('sort_order', { ascending: true })
           .order('date', { ascending: false })
-        if (!error && data && data.length > 0) {
-          cache = data.map(normalize)
+
+        if (!error && data) {
+          const rows = data.map(normalize)
+          cache = {
+            projects: rows.filter((row) => row.kind !== 'design'),
+            designs: rows.filter((row) => row.kind === 'design').map(normalizeDesignRow),
+          }
           return cache
         }
       }
     } catch {
-      // fall through to empty state
+      // fall through to the empty state
     }
-    cache = []
+
+    cache = { projects: [], designs: [] }
     return cache
   })().finally(() => {
     inflight = null
   })
+
   return inflight
 }
 
@@ -65,9 +88,9 @@ export function useProjects() {
 
   useEffect(() => {
     let cancelled = false
-    fetchProjects().then((result) => {
+    fetchPortfolio().then((result) => {
       if (!cancelled) {
-        setProjects(result)
+        setProjects(result.projects)
         setLoading(false)
       }
     })
@@ -77,6 +100,33 @@ export function useProjects() {
   }, [])
 
   return { projects, loading }
+}
+
+/**
+ * The design shelf.
+ *
+ * Empty until the dashboard publishes something; there is no local fallback.
+ * `loading` exists for the detail page, so a slug that exists in the database
+ * waits for the read instead of 404-ing on first paint.
+ */
+export function useDesigns() {
+  const [designs, setDesigns] = useState([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    let cancelled = false
+    fetchPortfolio().then((result) => {
+      if (!cancelled) {
+        setDesigns(result.designs)
+        setLoading(false)
+      }
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  return { designs, loading }
 }
 
 export function categoriesOf(projects) {

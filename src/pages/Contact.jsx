@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { Mail, MessageCircle, MapPin, Send, ArrowRight, X } from 'lucide-react'
+import { usePricingIndex, priceOf } from '../lib/pricing'
 
 const STEPS = [
   { id: 'plan', label: 'Choose Plan' },
@@ -7,11 +8,19 @@ const STEPS = [
   { id: 'message', label: 'Project Message' },
 ]
 
+/**
+ * The plan picker.
+ *
+ * `card` is the dashboard's name for the price this option sits on; `price` is
+ * only the fallback for a list that has not loaded. The label and figure are
+ * read live in the component, so a figure changed in the dashboard shows here as
+ * well as on `/pricing`.
+ */
 const PLAN_OPTIONS = [
-  { value: 'mini-catalogue', label: 'Mini Catalogue', price: 'KSh 7,000' },
-  { value: 'starter', label: 'Starter', price: 'KSh 15,000' },
-  { value: 'business', label: 'Business', price: 'KSh 35,000' },
-  { value: 'custom', label: 'Custom', price: "Let's Talk" },
+  { value: 'mini-catalogue', label: 'Mini Catalogue', card: 'Mini Catalogue', price: 'KSh 7,000' },
+  { value: 'starter', label: 'Starter', card: 'Starter', price: 'KSh 15,000' },
+  { value: 'business', label: 'Business', card: 'Business', price: 'KSh 55,000' },
+  { value: 'custom', label: 'Custom', card: 'Custom', price: "Let's Talk" },
 ]
 
 // Field styling shared by inputs, selects and the textarea.
@@ -25,7 +34,14 @@ export default function Contact() {
   // Coming from a pricing card: prefill the plan from the URL. Initialised
   // lazily so there is no post-mount setState (and no extra render).
   const [plan, setPlan] = useState(() => new URLSearchParams(window.location.search).get('plan') || '')
+  // A CTA on a service page also says which service was being read, so the form
+  // arrives with the right row already chosen instead of a blank select.
+  const [presetService] = useState(
+    () => new URLSearchParams(window.location.search).get('service') || ''
+  )
   const [detailsError, setDetailsError] = useState(false)
+  // Shared with every other figure on the site; falls back to the literal above.
+  const pricing = usePricingIndex()
 
   // The detail fields are UNCONTROLLED on purpose. A browser autofill or a
   // password manager can write a value without firing an input event; React
@@ -103,6 +119,22 @@ export default function Contact() {
       <title>Contact — FrameStudio | Get in Touch</title>
       <meta name="description" content="Get in touch with FrameStudio. Nairobi-based digital agency building websites, WhatsApp bots, and dashboards. Start your project with our guided enquiry wizard." />
       <link rel="canonical" href="https://www.framestudio.co.ke/contact" />
+      <script type="application/ld+json">
+        {JSON.stringify({
+          '@context': 'https://schema.org',
+          '@type': 'ContactPage',
+          name: 'Contact FrameStudio',
+          url: 'https://www.framestudio.co.ke/contact',
+          mainEntity: {
+            '@type': 'Organization',
+            name: 'FrameStudio',
+            url: 'https://www.framestudio.co.ke',
+            email: 'email.framestudio@gmail.com',
+            telephone: '+254793302518',
+            address: { '@type': 'PostalAddress', addressLocality: 'Nairobi', addressCountry: 'KE' },
+          },
+        })}
+      </script>
 
       <section className="relative pt-28 pb-20 md:pt-36 md:pb-24 bg-ink overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(110%_90%_at_20%_0%,#1a0e0a_0%,#0b0b0b_55%)]" />
@@ -210,6 +242,7 @@ export default function Contact() {
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         {PLAN_OPTIONS.map((p) => {
                           const isSelected = plan === p.value
+                          const figure = priceOf(pricing, p.card, p.price)
                           return (
                             <button
                               key={p.value}
@@ -227,7 +260,7 @@ export default function Contact() {
                               </div>
                               <div>
                                 <div className="font-display font-semibold">{p.label}</div>
-                                <div className={`font-mono text-[10px] ${isSelected ? 'text-paper/45' : 'text-ink/45'}`}>{p.price}</div>
+                                <div className={`font-mono text-[10px] ${isSelected ? 'text-paper/45' : 'text-ink/45'}`}>{figure}</div>
                               </div>
                             </button>
                           )
@@ -331,15 +364,18 @@ export default function Contact() {
                           id="contact-service"
                           name="service"
                           ref={serviceRef}
-                          defaultValue=""
+                          defaultValue={presetService}
                           className={fieldClass}
                         >
                           <option value="">Select a service</option>
                           <option value="Website">Website</option>
                           <option value="WhatsApp Bot">WhatsApp Bot</option>
+                          <option value="M-Pesa / Payments">M-Pesa / Payments</option>
                           <option value="Telegram Bot">Telegram Bot</option>
                           <option value="Business Dashboard">Business Dashboard</option>
                           <option value="Custom Automation">Custom Automation</option>
+                          <option value="Custom Build">Custom Build</option>
+                          <option value="Website Maintenance">Website Maintenance</option>
                           <option value="Other">Other</option>
                         </select>
                       </div>

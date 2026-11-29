@@ -13,6 +13,7 @@ import {
   BarChart3,
   Sparkles,
 } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { CAPABILITY_GROUPS } from '../../lib/services'
 
 /**
@@ -256,21 +257,34 @@ export default function CapabilityIndex() {
           <ul className="mt-6 space-y-4">
             {group.items.map((item) => {
               const Icon = ICONS[item.icon] || Globe
+              const body = (
+                <>
+                  <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-ink text-accent transition-colors group-hover:bg-accent group-hover:text-ink">
+                    <Icon size={15} aria-hidden="true" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-sm font-semibold text-ink transition-colors group-hover:text-accent">
+                      {item.name}
+                    </span>
+                    <span className="mt-0.5 block text-[13px] leading-snug text-ink-soft">
+                      {item.line}
+                    </span>
+                  </span>
+                </>
+              )
+
+              // A route is a client-side Link; an in-page anchor stays an anchor.
               return (
                 <li key={item.name}>
-                  <a href={item.href} className="group flex items-start gap-3">
-                    <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-ink text-accent transition-colors group-hover:bg-accent group-hover:text-ink">
-                      <Icon size={15} aria-hidden="true" />
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block text-sm font-semibold text-ink transition-colors group-hover:text-accent">
-                        {item.name}
-                      </span>
-                      <span className="mt-0.5 block text-[13px] leading-snug text-ink-soft">
-                        {item.line}
-                      </span>
-                    </span>
-                  </a>
+                  {item.href.startsWith('/') ? (
+                    <Link to={item.href} className="group flex items-start gap-3">
+                      {body}
+                    </Link>
+                  ) : (
+                    <a href={item.href} className="group flex items-start gap-3">
+                      {body}
+                    </a>
+                  )}
                 </li>
               )
             })}

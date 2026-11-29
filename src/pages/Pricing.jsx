@@ -4,7 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { Link } from 'react-router-dom'
 import { Check, ArrowRight, ExternalLink, Star, Shield } from 'lucide-react'
 import { KEEL_PLANS, KEEL_URL } from '../lib/keel'
-import { loadPricing } from '../lib/pricingApi'
+import { loadPricingShared } from '../lib/pricingApi'
 
 /** The Keel plans are shared with `/keel`, so the figures cannot drift. */
 const KEEL_ICONS = { free: Shield, pro: Star }
@@ -151,7 +151,7 @@ export default function Pricing() {
 
   useEffect(() => {
     let alive = true
-    loadPricing()
+    loadPricingShared()
       .then((next) => {
         if (!alive) return
         if (next.status === 'error' || next.status === 'unavailable') {
@@ -213,7 +213,7 @@ export default function Pricing() {
 
   return (
     <>
-        <title>Pricing — FrameStudio | Affordable Digital Solutions for Kenyan SMEs</title>
+        <title>Pricing — FrameStudio | What a build costs in Kenya</title>
         <meta name="description" content="Transparent pricing for Kenyan SMEs — websites, WhatsApp bots, dashboards and AI builds. No hidden fees, no surprises." />
         <link rel="canonical" href="https://www.framestudio.co.ke/pricing" />
 
@@ -365,7 +365,7 @@ export default function Pricing() {
                 { q: 'Do you offer payment plans?', a: 'Yes. We typically ask for a 50% deposit to start, with the balance due on completion. For larger projects, we can arrange milestone-based payments.' },
                 { q: 'How long does a project take?', a: 'Most websites and bots are delivered within 2 weeks. Dashboards and complex integrations may take 3-4 weeks depending on scope.' },
                 { q: 'Do you provide hosting?', a: 'Yes — we handle domain setup and hosting for all our clients. Pricing is transparent and billed annually.' },
-                { q: 'What if I need changes after launch?', a: 'Every project includes a support period. After that, we offer affordable maintenance packages starting at KSh 3,000/month.' },
+                { q: 'What if I need changes after launch?', a: 'Every project includes a support period. After that, there is a monthly plan for the site, and a higher one that covers the bot as well — both are in the list above.' },
               ].map((faq) => (
                 <div key={faq.q} className="p-6 rounded-3xl bg-paper border border-ink/10">
                   <h3 className="font-display font-semibold text-ink mb-2">{faq.q}</h3>

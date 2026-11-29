@@ -3,6 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import puppeteer from 'puppeteer'
+import { SERVICE_PAGES } from './src/lib/servicePages.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const distDir = path.join(__dirname, 'dist')
@@ -11,6 +12,9 @@ const routes = [
   '/', '/services', '/seo', '/keel', '/about', '/portfolio', '/developers', '/pricing',
   '/contact', '/faq', '/blog', '/terms', '/privacy',
   '/refund', '/cookies',
+  // Service pages come from the registry, so a new page is prerendered and added
+  // to the sitemap without anyone remembering to edit two lists.
+  ...SERVICE_PAGES.map((page) => `/services/${page.slug}`),
 ]
 
 async function getBlogSlugs() {
@@ -18,7 +22,23 @@ async function getBlogSlugs() {
 }
 
 async function getProjectSlugs() {
-  return getTable('portfolio_projects', 'published=eq.true', 'order=sort_order.asc')
+  return getTable('portfolio_projects', 'published=eq.true&kind=eq.project', 'order=sort_order.asc')
+}
+
+/**
+ * Design routes.
+ *
+ * The dashboard is the only source, so a build with no published designs has no
+ * design pages to write — the same rule the page follows. Publish a design and
+ * the next build picks it up.
+ */
+async function getDesignRoutes() {
+  const rows = await getTableSlugList(
+    'portfolio_projects',
+    'published=eq.true&kind=eq.design',
+    'order=sort_order.asc'
+  )
+  return rows.map((row) => ({ slug: `/portfolio/designs/${row.slug}`, date: row.date }))
 }
 
 async function getTableSlugList(table, siteFilter, orderClause) {
@@ -128,12 +148,13 @@ async function getAvailablePort(startPort) {
   })
 }
 
-function writeSitemap(blogPosts, projectPosts) {
+function writeSitemap(blogPosts, projectPosts, designPosts = []) {
   const today = new Date().toISOString().slice(0, 10)
   const base = 'https://www.framestudio.co.ke'
   const staticRoutes = [
     { path: '/', priority: '1.0' },
     { path: '/services', priority: '0.9' },
+    ...SERVICE_PAGES.map((page) => ({ path: `/services/${page.slug}`, priority: '0.9' })),
     { path: '/seo', priority: '0.9' },
     { path: '/keel', priority: '0.8' },
     { path: '/about', priority: '0.7' },
@@ -162,6 +183,9 @@ function writeSitemap(blogPosts, projectPosts) {
     .concat(
       projectPosts.map((p) => `  <url>\n    <loc>${base}${p.slug}</loc>\n    <lastmod>${p.date || today}</lastmod>\n    <priority>0.7</priority>\n  </url>`)
     )
+    .concat(
+      designPosts.map((p) => `  <url>\n    <loc>${base}${p.slug}</loc>\n    <lastmod>${p.date || today}</lastmod>\n    <priority>0.6</priority>\n  </url>`)
+    )
 
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`
   fs.writeFileSync(path.join(distDir, 'sitemap.xml'), sitemap)
@@ -176,8 +200,14 @@ async function prerender() {
 
   const blogPosts = await getBlogSlugs()
   const projectPosts = await getProjectSlugs()
-  const allRoutes = [...routes, ...blogPosts.map((p) => p.slug), ...projectPosts.map((p) => p.slug)]
-  console.log(`Prerendering ${allRoutes.length} routes (${blogPosts.length} blog posts, ${projectPosts.length} projects)...`)
+  const designPosts = await getDesignRoutes()
+  const allRoutes = [
+    ...routes,
+    ...blogPosts.map((p) => p.slug),
+    ...projectPosts.map((p) => p.slug),
+    ...designPosts.map((p) => p.slug),
+  ]
+  console.log(`Prerendering ${allRoutes.length} routes (${blogPosts.length} blog posts, ${projectPosts.length} projects, ${designPosts.length} designs)...`)
 
   const indexPath = path.join(distDir, 'index.html')
   const originalIndex = path.join(distDir, '_index.original.html')
@@ -253,7 +283,7 @@ async function prerender() {
     console.error('==================================================================')
     console.error('')
     server.close()
-    writeSitemap(blogPosts, projectPosts)
+    writeSitemap(blogPosts, projectPosts, designPosts)
 
     // A skipped prerender is a broken deploy, not a warning: every route ships
     // an empty shell with no title, description or OG tags. Google and every
@@ -274,6 +304,12 @@ async function prerender() {
     console.log(`Prerendering ${route}...`)
     const page = await browser.newPage()
     page.setDefaultNavigationTimeout(30000)
+
+    // A React error unmounts the tree, and `page.content()` would happily save
+    // the empty shell as if it were a page. Collect the errors so a failed route
+    // says why instead of just "timeout".
+    const pageErrors = []
+    page.on('pageerror', (err) => pageErrors.push(err.message))
 
     try {
       await page.setViewport({ width: 1440, height: 900 })
@@ -296,7 +332,27 @@ async function prerender() {
         await new Promise((r) => setTimeout(r, 2500))
       })
 
+      // Every page on this site has an <h1>. No heading means the app crashed
+      // or never mounted, and that must fail the build rather than ship a blank.
+      const heading = await page.evaluate(
+        () => document.querySelector('h1')?.textContent?.trim() ?? ''
+      )
+      if (!heading) {
+        throw new Error(
+          `rendered no <h1> (app crashed or never mounted)${
+            pageErrors.length ? `: ${pageErrors[0]}` : ''
+          }`
+        )
+      }
+
       const html = await page.content()
+
+      // A `{price}` left in the HTML means a figure never got fed from the
+      // published list — the string ships to a customer looking like a template
+      // placeholder. Cheaper to fail the route than to notice it in a screenshot.
+      if (html.includes('{price}')) {
+        throw new Error('unresolved {price} token — a figure was not filled from the price list')
+      }
 
       const outputPath = route === '/'
         ? path.join(distDir, 'index.html')
@@ -317,7 +373,7 @@ async function prerender() {
   await browser.close()
   server.close()
 
-  writeSitemap(blogPosts, projectPosts)
+  writeSitemap(blogPosts, projectPosts, designPosts)
 
   // A prerender that "succeeds" without writing anything is the exact failure
   // that shipped an empty shell for weeks. The build only passes when every

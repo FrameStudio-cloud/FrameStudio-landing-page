@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Check, MessageCircle, ExternalLink, FileCheck2, Sparkles } from 'lucide-react'
 import { SERVICES, PROCESS, ALWAYS_INCLUDED, AI_WORK, CAPABILITY_SCHEMA } from '../lib/services'
+import { SERVICE_PAGES } from '../lib/servicePages'
 import ServiceConsole from '../components/services/ServiceConsole'
 import CapabilityIndex from '../components/services/CapabilityIndex'
 import BrandWall from '../components/services/BrandWall'
@@ -48,6 +49,29 @@ const servicesSchema = {
   })),
 }
 
+/**
+ * The hub's directory. Every row is a page that exists, built from the registry
+ * so a row cannot point at something unpublished. This is the crawl path from
+ * the hub to the detail pages that does not depend on the nav.
+ */
+const SERVICE_INDEX = [
+  ...SERVICE_PAGES.map((page) => ({
+    to: `/services/${page.slug}`,
+    label: page.label,
+    line: page.navDesc,
+  })),
+  {
+    to: '/seo',
+    label: 'SEO & visibility',
+    line: 'Found on Google, named by the assistant.',
+  },
+  {
+    to: '/keel',
+    label: 'Keel — shop dashboard',
+    line: 'Our own product: stock, sales and M-Pesa.',
+  },
+]
+
 export default function Services() {
   const rootRef = useRef(null)
   const heroRef = useRef(null)
@@ -87,10 +111,10 @@ export default function Services() {
 
   return (
     <div ref={rootRef}>
-      <title>Services — Websites, WhatsApp Bots &amp; Dashboards | FrameStudio</title>
+      <title>Digital services for Kenyan businesses | FrameStudio</title>
       <meta
         name="description"
-        content="Websites, WhatsApp bots, dashboards, M-Pesa and Paystack payments, SEO and AI for Kenyan SMEs. Fixed quote in writing, handed over in your name."
+        content="One studio for the whole build: websites, WhatsApp bots, M-Pesa and card payments, SEO and dashboards. Fixed quote in writing, handed over in your name."
       />
       <link rel="canonical" href="https://www.framestudio.co.ke/services" />
       <script type="application/ld+json">{JSON.stringify(servicesSchema)}</script>
@@ -190,6 +214,43 @@ export default function Services() {
                     aria-hidden="true"
                   />
                   {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div data-reveal className="mt-14 md:mt-16">
+            <div className="max-w-2xl">
+              <h2 className="font-display text-xl font-semibold tracking-[-0.02em] text-ink md:text-2xl">
+                Each one has a <span className="accent-italic">page</span>.
+              </h2>
+              <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">
+                The short version is above. The full scope, what is not included, and the
+                questions people ask before a quote are on the page.
+              </p>
+            </div>
+
+            <ul className="mt-6 grid gap-x-10 sm:grid-cols-2">
+              {SERVICE_INDEX.map((item) => (
+                <li key={item.to}>
+                  <Link
+                    to={item.to}
+                    className="group flex items-baseline justify-between gap-5 border-b border-ink/10 py-3.5"
+                  >
+                    <span className="min-w-0">
+                      <span className="block text-sm font-semibold text-ink transition-colors group-hover:text-accent">
+                        {item.label}
+                      </span>
+                      <span className="mt-0.5 block text-[13px] leading-snug text-ink/45">
+                        {item.line}
+                      </span>
+                    </span>
+                    <ArrowRight
+                      size={14}
+                      className="shrink-0 translate-y-0.5 text-ink/25 transition-colors group-hover:text-accent"
+                      aria-hidden="true"
+                    />
+                  </Link>
                 </li>
               ))}
             </ul>

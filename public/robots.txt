@@ -1,4 +1,36 @@
 User-agent: *
 Allow: /
 
+# Transactional pages. Also sent as X-Robots-Tag in vercel.json, because a
+# crawler that ignores robots.txt still has to deal with the header.
+Disallow: /invoice/
+Disallow: /start/
+
+# The AEO pitch on /seo is that an assistant can read and cite this site, so the
+# answer engines are allowed on purpose — named here so the permission is visible
+# rather than implied by an asterisk.
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-Web
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
 Sitemap: https://www.framestudio.co.ke/sitemap.xml

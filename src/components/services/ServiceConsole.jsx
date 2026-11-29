@@ -56,7 +56,10 @@ export default function ServiceConsole() {
   }
 
   return (
-    <div className="overflow-hidden rounded-[26px] border border-ink/10 bg-paper shadow-[0_50px_90px_-60px_rgba(11,11,11,0.5)]">
+    <div
+      data-shot="service-console"
+      className="overflow-hidden rounded-[26px] border border-ink/10 bg-paper shadow-[0_50px_90px_-60px_rgba(11,11,11,0.5)]"
+    >
       <div className="flex flex-wrap items-center gap-3 border-b border-ink/10 bg-cream/70 px-4 py-3 sm:px-5">
         <div aria-hidden="true" className="flex items-center gap-1.5">
           <span className="h-2 w-2 rounded-full bg-ink/15" />

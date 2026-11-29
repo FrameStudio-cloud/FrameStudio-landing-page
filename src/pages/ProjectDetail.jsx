@@ -58,6 +58,24 @@ export default function ProjectDetail() {
       <title>{`${project.title} | The FrameStudio Work`}</title>
       <meta name="description" content={heroShot?.caption || project.excerpt} />
       <link rel="canonical" href={`https://www.framestudio.co.ke/portfolio/${project.slug}`} />
+      <script type="application/ld+json">
+        {JSON.stringify({
+          '@context': 'https://schema.org',
+          '@type': 'CreativeWork',
+          name: project.title,
+          description: project.excerpt,
+          url: `https://www.framestudio.co.ke/portfolio/${project.slug}`,
+          ...(project.date ? { dateCreated: project.date } : {}),
+          ...(project.liveUrl ? { sameAs: project.liveUrl } : {}),
+          keywords: (project.tags || []).join(', '),
+          genre: project.category,
+          creator: {
+            '@type': 'Organization',
+            name: 'FrameStudio',
+            url: 'https://www.framestudio.co.ke',
+          },
+        })}
+      </script>
 
       <div className="bg-paper">
         <div className="max-w-[1200px] mx-auto px-6 md:px-10 pt-28 md:pt-36 pb-16">

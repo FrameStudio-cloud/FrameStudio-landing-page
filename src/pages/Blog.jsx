@@ -119,7 +119,7 @@ export default function Blog() {
 
   return (
     <>
-        <title>The FrameStudio Journal — Builders' Notes, Guides & Kenya Tech</title>
+        <title>The FrameStudio Journal — notes on building for Kenya</title>
         <meta name="description" content="Build notes, honest guides, and on-the-ground insight from FrameStudio. Websites, WhatsApp bots, dashboards, and going digital in Kenya." />
         <link rel="canonical" href="https://www.framestudio.co.ke/blog" />
 

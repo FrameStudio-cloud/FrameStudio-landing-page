@@ -108,7 +108,7 @@ export default function Developers() {
       <title>Developers — cite-ui, the component library behind FrameStudio</title>
       <meta
         name="description"
-        content="cite-ui is FrameStudio's open-source React component library. 39 components, zero runtime dependencies, MIT licensed. Try the live demos, install it, or come build it with us."
+        content="cite-ui is FrameStudio's open-source React component library. 39 components, zero runtime dependencies, MIT licensed. Try the live demos or install it."
       />
       <link rel="canonical" href="https://www.framestudio.co.ke/developers" />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(SOFTWARE_LD) }} />

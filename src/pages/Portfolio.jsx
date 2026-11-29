@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { Link } from 'react-router-dom'
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { useProjects, categoriesOf } from '../lib/projects'
+import DesignShelf from '../components/portfolio/DesignShelf'
 import KeelDownload from '../components/KeelDownload'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -61,7 +62,7 @@ export default function Portfolio() {
   return (
     <>
       <title>Portfolio — FrameStudio | Our Work</title>
-      <meta name="description" content="Real projects built by FrameStudio — dashboards, websites, and WhatsApp bots for Kenyan businesses. See how each one was built." />
+      <meta name="description" content="Real projects built by FrameStudio — dashboards, websites, and WhatsApp bots for Kenyan businesses — plus the section designs behind them." />
       <link rel="canonical" href="https://www.framestudio.co.ke/portfolio" />
 
       <section className="relative pt-28 pb-20 md:pt-36 md:pb-24 bg-ink overflow-hidden">
@@ -175,6 +176,8 @@ export default function Portfolio() {
           )}
         </div>
       </section>
+
+      <DesignShelf />
 
       <KeelDownload />
 

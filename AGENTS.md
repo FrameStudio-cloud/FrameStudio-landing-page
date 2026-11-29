@@ -117,16 +117,74 @@ HTML the server returns.
   Validator, and WhatsApp (which caches aggressively — bump the filename or add
   a query string to force a new fetch).
 
+## SEO & discovery
+
+Everything below is checked by hand at the end of a batch of work, because none of
+it fails a test suite. The prerender guard is the exception — it fails the build.
+
+- **Every route is prerendered.** 39 pages at the time of writing: 15 static, six
+  service pages, and the blog, portfolio and design rows from the dashboard. The
+  count moves with published content, so trust the `N/N` line rather than a
+  number written down here.
+- **`sitemap.xml` is generated**, never edited. `prerender.js` writes it from the
+  same route list it renders, so publishing a blog post or a service page adds it
+  to the sitemap at the same moment. The static `public/sitemap.xml` is only the
+  fallback for the shell build and is allowed to be stale.
+- **`public/robots.txt` names the answer engines** (GPTBot, OAI-SearchBot,
+  ChatGPT-User, ClaudeBot, PerplexityBot, Google-Extended, Applebot-Extended) with
+  an explicit `Allow`. The `/seo` page sells exactly this, so the permission has
+  to be visible rather than implied by `*`. It also disallows `/invoice/` and
+  `/start/`; `vercel.json` repeats that as `X-Robots-Tag`, because a crawler that
+  ignores robots.txt still reads the header.
+- **`public/llms.txt`** is the plain-markdown index for assistants: what the
+  studio does, every service page with a one-line description, and the standing
+  instruction to quote figures from `/pricing` rather than from the file. Keep it
+  to pages that exist — a link to an unbuilt page is worse than no file at all.
+- **Structured data, by page:** home `Organization` + `WebSite`; every service page
+  `Service` + `FAQPage` + `BreadcrumbList`; `/faq` `FAQPage`; each journal post
+  `BlogPosting`; each portfolio project and design `CreativeWork`; `/about`
+  `AboutPage`; `/contact` `ContactPage`; `/keel` `SoftwareApplication`. Blog and
+  portfolio schema is built from the dashboard row, so a missing field is a broken
+  payload to fix in the dashboard, not in the JSX.
+- **The four policy pages and `/pricing` carry no JSON-LD on purpose.** A legal
+  page's `WebPage` adds nothing Google acts on, and an `OfferCatalog` built from
+  the live list would be a second copy of the figures we just stopped copying.
+- **One `<h1>` per page, one `<title>`, one canonical.** The audit script below
+  catches a second `h1` or a missing canonical.
+- **Meta descriptions stay under ~158 characters.** Google truncates past that and
+  a cut-off price reads like a mistake. Service pages fill their figure from
+  `{price}` at render time, so the length is checked after substitution.
+- **`{price}` must never survive to HTML.** `prerender.js` fails a route that
+  contains the token, because an unfilled one ships the literal string
+  `… from {price}.` to a customer.
+
+Quick audit, run it against a fresh `dist/` after a build:
+
+```bash
+npm run seo:audit   # titles, descriptions, canonicals, h1 count, JSON-LD, duplicates
+```
+
+It prints only problems. An empty report is the pass — plus the prerender's own
+`N/N` line.
+
 ## Routes
 
 | Path | Component | File |
 |---|---|---|
 | `/` | Home | `src/pages/Home.jsx` (Hero + Services + WhyUs + CTA) |
 | `/services` | Services | `src/pages/Services.jsx` |
+| `/services/websites` | Websites | `src/pages/ServicePage.jsx` (registry) |
+| `/services/whatsapp-bots` | WhatsApp bots | `src/pages/ServicePage.jsx` (registry) |
+| `/services/telegram-bots` | Telegram bots | `src/pages/ServicePage.jsx` (registry) |
+| `/services/mpesa-payments` | M-Pesa & payments | `src/pages/ServicePage.jsx` (registry) |
+| `/services/custom-builds` | Custom builds | `src/pages/ServicePage.jsx` (registry) |
+| `/services/website-maintenance` | Website maintenance | `src/pages/ServicePage.jsx` (registry) |
 | `/seo` | SEO | `src/pages/Seo.jsx` — in the Services dropdown |
 | `/keel` | Keel | `src/pages/Keel.jsx` — the studio's page about its own product (see below) |
 | `/about` | About | `src/pages/About.jsx` |
-| `/portfolio` | Portfolio | `src/pages/Portfolio.jsx` (only Keel project) |
+| `/portfolio` | Portfolio | `src/pages/Portfolio.jsx` — project grid + the design shelf (see below) |
+| `/portfolio/:slug` | Project Detail | `src/pages/ProjectDetail.jsx` |
+| `/portfolio/designs/:slug` | Design Detail | `src/pages/DesignDetail.jsx` — declared before `/portfolio/:slug` |
 | `/developers` | Developers | `src/pages/Developers.jsx` — cite-ui showcase (see below) |
 | `/developer` | redirect | `Navigate` to `/developers` for singular-URL typos |
 | `/pricing` | Pricing | `src/pages/Pricing.jsx` |
@@ -139,6 +197,51 @@ HTML the server returns.
 | `/cookies` | Cookies | `src/pages/Cookies.jsx` |
 | `/invoice/:token` | Public Invoice | `src/pages/Invoice.jsx` — outside `Layout` (no nav/footer) |
 | `/invoice/demo` | Public Invoice (demo) | same page, `?state=sent\|partial\|paid\|overdue\|cancelled\|draft\|just-paid\|not-found` |
+
+## Design Shelf (`/portfolio`)
+
+Below the project grid and above the Keel block, `/portfolio` shows single
+sections of real sites — heroes, interfaces, documents — as cards that each open
+their own page. It is the display area for design work: one card per piece, the
+same way a project gets a card.
+
+- **The dashboard is the source of truth.** Designs live in `portfolio_projects`
+  with `kind = 'design'` (a whole build stays `kind = 'project'`), so posting one
+  uses the same editor as a project: cover, screens, palette, type, story. In the
+  dashboard the field is **Entry type**, and its switch changes the category list
+  (`Hero/Section/Interface/Document`).
+- `src/lib/projects.js` reads the table **once** and splits the rows, so the page
+  never makes two round trips for one list; `useDesigns()` serves the shelf and
+  the detail page.
+- **There is no local seed list.** `src/lib/designs.js` only maps rows to the
+  design shape. An unpublished or empty table means no shelf (the section
+  returns `null`) and no design routes — that is correct, not broken. If the
+  section is missing on the site, a design is not published in the dashboard.
+- Card crop is a column, not a constant: `cover_fit = 'contain'` for captures far
+  from 16:9 (the console, the invoice) where a fill crop would eat the design.
+- `src/components/portfolio/DesignShelf.jsx` — the cards. Same furniture as the
+  project cards on purpose (thumbnail, name, way in); the type chip sits on the
+  image because the unit is smaller, not because it is a different website.
+- `src/pages/DesignDetail.jsx` — `/portfolio/designs/:slug`. Same skeleton as
+  ProjectDetail: header → screens → the system → the thinking → next. The route
+  is declared **before** `/portfolio/:slug` so it is not read as a project
+  called "designs". `live_url` becomes the "See it on the page" link, opened in a
+  new tab, and its host + path is the caption under the title.
+- `public/designs/*.png` are real captures of shipped sections, not mockups, and
+  they are what the seeded rows point at. `npm run designs:shot` rebuilds them
+  from a dev server (`SITE_URL=…`), forcing reduced motion so a scroll reveal
+  cannot be caught mid-fade, hiding the nav and the chat launcher, and
+  photographing one element: a `section` by index,
+  `[data-shot="service-console"]`, or `[data-invoice-document]`. Designs posted
+  from the dashboard point at Supabase Storage instead.
+- New pieces are prerendered and added to `sitemap.xml` automatically.
+  `prerender.js` reads published designs from the table, so publishing one is all
+  it takes for the next build to include it.
+- Each font specimen is set in the face it names (`FONT_CLASS` in
+  DesignDetail). Do not let all three fall back to one font: a specimen that is
+  not in its own typeface is a lie.
+- Empty is fine. With no entries the section returns `null` rather than
+  rendering a heading over nothing.
 
 ## Developers Page (`/developers`)
 
@@ -181,17 +284,61 @@ Rules that keep it honest:
   already the shape it would return. Open seats are invitations, not people.
 - The singular `/developer` redirects, because people type it that way.
 
+## Pricing (`/pricing`)
+
+**The numbers are not in this repo.** `/pricing` calls `get_public_pricing()` on the
+dashboard's Supabase project and renders the newest **published** snapshot, so the page
+never decides a figure, and a mid-edit save cannot reach a customer.
+
+Fetch with `loadPricing()` from `src/lib/pricingApi.js`; print `price_label` and never
+format money yourself. Any figure printed elsewhere in this repo — a service page's
+`price`, `PLAN_OPTIONS` in `Contact.jsx` — is a **copy** that has to be updated when the
+list changes. The dashboard is always right.
+
+Full contract, payload shape, the four traps and the change-a-price checklist:
+**`docs/pricing.md`**.
+
+---
+
 ## Services Page (`/services`)
 
 Reads as a studio, not a menu: breadth (capabilities), proof (live objects), then three deep dives.
 
-- `src/lib/services.js` — the single source: `SERVICES`, `CAPABILITY_GROUPS`, `INTEGRATIONS`, `AI_WORK`, `PROCESS`. **No prices in this file.** When figures are settled they go in `plans.js` and both this page and `/pricing` read from there; the page currently prints none, only "fixed quote in writing" → `/pricing`.
+- `src/lib/services.js` — the single source: `SERVICES`, `CAPABILITY_GROUPS`, `INTEGRATIONS`, `AI_WORK`, `PROCESS`. **No prices in this file.** A `page` slug on a service points at its own page; the page itself prints one figure (see below), and the **dashboard** owns the price list — see **Pricing** below and `docs/pricing.md`.
 - `src/components/services/` — `HeroDeck` (tilted cards + floating chips), `ServiceBento` (the 7/5/12 bento: label, headline, one line, and a DOM object), `ServiceConsole` (tablist → `DeviceFrame` / `BotChatDemo` / `DashboardPanel`), `CapabilityIndex` (icon rail + a mechanic card per group), `BrandWall` (the recognition wall, shared with the home page), `objects.jsx` (the shared `DottedGrid` / `FloatChip` / `StatBubble`). `IntegrationsOrbit.jsx` is no longer rendered — see its header.
+- **The hub does not compete with its children.** Its `<title>` is deliberately not "Websites, WhatsApp bots and dashboards" — the three service pages own those phrases, and a hub targeting the same terms outranks them and starves both. Keep the hub's head tags at studio level.
+- `SERVICE_INDEX` in `Services.jsx` and the capability `href`s are built from the registry, so a row is never a link to a page that was renamed or never shipped. An item without a page keeps its in-page anchor.
 - **Only the demos sit behind tabs.** All written copy — promises, deliverables, exclusions — is in normal sections, because `prerender.js` captures the open tab and a crawler never sees the others.
 - `CapabilityIndex` fragments and the bot chat are **sample data**, labelled as such. No client names, no real phone numbers, nothing that charges.
 - `public/logos/` holds real integration marks (downloaded, not hotlinked). The wall is logo-only by design — names live in `sr-only` text, and the Daraja mention stays in the section copy because it has no mark. Only show tools that have actually shipped.
 - Tilt is decoration: `sm:` only, hover straightens, and `prefers-reduced-motion` removes the orbit spin and every lift. Rotation is capped at ±6°.
 - The three `services-*.jpg/png` mockups are gone — do not reintroduce screenshots of imagined products.
+
+## Service Pages (`/services/<slug>`)
+
+Each claim made on `/services` gets its own page, because a bento tile cannot rank for "WhatsApp bot Kenya" and a buyer who is not ready to talk has nowhere to read.
+
+| Page | Answers | Prints |
+|---|---|---|
+| `/services/websites` | website design Kenya, web developer Nairobi | From KSh 15,000 |
+| `/services/whatsapp-bots` | WhatsApp bot Kenya, chatbot for business | From KSh 25,000 |
+| `/services/telegram-bots` | Telegram bot Kenya, bot without verification | From KSh 15,000 |
+| `/services/mpesa-payments` | M-Pesa integration, Daraja, STK push | Included in Business — from KSh 35,000 |
+| `/services/custom-builds` | custom software, booking system, portal Kenya | Quoted per scope (no figure published) |
+| `/services/website-maintenance` | website maintenance Kenya, monthly support | From KSh 3,000 / month |
+
+- **`src/lib/servicePages.js` is the registry.** One entry publishes the route (`App.jsx`), the nav child (`Nav.jsx`), the hub row (`SERVICE_INDEX` in `Services.jsx`), the footer link, the prerender route and the sitemap entry. Adding a fourth page is an entry plus one object — not a fourth page component that will drift from the other three.
+- **`src/pages/ServicePage.jsx` is the only page component.** It renders the registry, builds `Service` + `FAQPage` + `BreadcrumbList` JSON-LD from the same arrays the page shows, and picks the object by slug. A question can never be in the schema without being on screen.
+- **`src/components/servicepage/`** — `PageHero` (headline, lead, spec card), `parts.jsx` (`AnswerBox`, `Included`, `ObjectFrame`, `PriceHandoff`, `RelatedServices`, `CloseCta`), `FaqList`, `objects.jsx` (the three drawings). `src/lib/serviceLinks.js` holds the WhatsApp link and the `contactHref` that pre-fills plan + service on `/contact`.
+- **Accent is reserved for three moments:** `AnswerBox` at the top, the two link-card rows (proof and "next"), and `PriceHandoff` at the bottom. All of them are ink text on the accent — the only pairing the design system allows for a filled block. Nothing else on the page takes a fill.
+- **Both link-card rows use `AccentLinkCard`.** Proof and "next" are the same tile by construction, so they cannot drift into two slightly different versions of the same card. The arrow sits in an ink circle: a 3-up grid of accent needs one point of dark in each tile or it reads as a wall of orange.
+- **`AnswerBox` copy** is 40–55 words, plain voice, first thing under the hero. It is the paragraph a snippet or an assistant quotes, and the only block allowed to repeat the headline.
+- **One figure per page, and it is fetched.** The page names a dashboard card in `price.item` and prints its `price_label` through `usePricingIndex()`; `price.value` is only the fallback for a list that has not loaded. Prose in `answer` and the FAQs carries `{price}` instead of a number. If the registry and the dashboard disagree, the dashboard wins — see `docs/pricing.md`.
+- **`excluded` is not optional.** Naming what the job does not include is what makes the checklist believable, and anything excluded can still be quoted as a separate job.
+- **Every object is captioned as an illustration** in `ObjectFrame`. A drawing good enough to pass for a screenshot is the same lie as an invented testimonial.
+- **Only link what is live.** `proof` points at `/portfolio`, `/keel`, `/developers`, `/invoice/demo` and `/pricing` — all real. `/invoice/demo` is publicly linked from the payments page on purpose and says **Demo**.
+- **Two channels, and they are different jobs.** WhatsApp is the headline and the expensive one (Meta Business verification, Developer app, number migration, template approval). Telegram is the quick one — a BotFather token and a webhook, no verification queue, no per-conversation fee — and the FAQ says so. SMS is not offered and is listed under `excluded`. These facts live in **five** places that once disagreed: this registry, the home card bullet, the Business card in the **dashboard's price list**, and the Contact service list. Change them together — the dashboard one is the card a customer actually reads on `/pricing`.
+- `prefers-reduced-motion` renders the finished page; every reveal is `data-reveal`. `npm run build:prerender` must report the route count including these three, and each page must carry its own `<title>`, description and canonical with no per-page `og:*`.
 
 ## SEO Page (`/seo`)
 
@@ -396,10 +543,16 @@ Gotchas:
 `{ to, label }` is a link; an item with a `children` array opens a panel, and
 its first child is the parent page itself.
 
-To add a page: one entry in `navItems`, or one child under Services. To add one
-that is planned but not built, give the child `soon: true` and no `to` — it
-renders as text with a **Soon** chip rather than a dead link, so the nav can
-announce what is coming without anyone landing on a 404.
+To add a page: one entry in `navItems`, or one child under Services. Service
+children are built from `SERVICE_PAGES` in `src/lib/servicePages.js`, so a new
+service page never needs a second edit here. To add one that is planned but not
+built, give the child `soon: true` and no `to` — it renders as text with a
+**Soon** chip rather than a dead link, so the nav can announce what is coming
+without anyone landing on a 404.
+
+A child may carry a `group`. The panel prints one mono label above the first item
+of each run, which is how six service links read as two short lists instead of a
+menu board.
 
 Rules that must survive edits:
 

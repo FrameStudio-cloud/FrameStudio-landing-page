@@ -69,3 +69,42 @@ export async function loadPricing() {
     return { status: 'error', categories: [], reason: err?.message }
   }
 }
+
+/**
+ * One request per page load, shared by everything that prints a figure.
+ *
+ * `/pricing` wants the grouped list; a service page wants one card by name. Two
+ * calls to the same RPC for one page is a waste and a chance for the two to
+ * disagree mid-flight, so both go through here.
+ *
+ * The promise is cached, not the result: a failure is not retried forever, and a
+ * successful read is not re-fetched on every mount within the visit.
+ */
+let sharedRequest = null
+let sharedResult = null
+
+export function loadPricingShared() {
+  if (!sharedRequest) {
+    sharedRequest = loadPricing().then((result) => {
+      sharedResult = result
+      return result
+    })
+  }
+  return sharedRequest
+}
+
+/**
+ * Whatever the shared request has already returned, or null.
+ *
+ * A page that mounts after the first fetch can render the real figure on its
+ * first frame instead of flashing the fallback for a few hundred milliseconds.
+ */
+export function getCachedPricing() {
+  return sharedResult
+}
+
+/** For tests and the rare page that must re-read after a publish. */
+export function resetPricingCache() {
+  sharedRequest = null
+  sharedResult = null
+}

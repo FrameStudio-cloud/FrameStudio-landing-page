@@ -119,22 +119,39 @@ never published, or it was published and this deploy predates it. Check
 
 ---
 
-## 5. Any figure printed anywhere else is a copy
+## 5. Any figure printed anywhere else is a lookup
 
-The dashboard is the source of truth. These places repeat its numbers and drift
-silently when it changes:
+The dashboard is the source of truth, and the site now asks it rather than
+holding a copy. `src/lib/pricing.js` is the read side:
 
-| Where | What it repeats |
+```js
+import { usePricingIndex, priceOf, priceWithPeriod, withPrice } from '../lib/pricing'
+
+const index = usePricingIndex()                       // one fetch, shared by the app
+priceOf(index, 'Business', 'KSh 55,000')              // "KSh 55,000"
+priceWithPeriod(index, 'Care', 'KSh 3,000 / month')   // "KSh 3,000 per month"
+withPrice('… from {price}.', figure)                  // prose takes the figure by token
+```
+
+Pages name a card, never a number. `src/lib/servicePages.js` holds a
+`price.item` (the card name) and a `price.value` that is only a **fallback** for
+a list that has not loaded, has not published, or no longer has that card. Spec
+rows do the same per row. Prose — the answer paragraph and now the FAQ — carries
+`{price}` and is filled at render time.
+
+That means the only thing that can go stale is a fallback, and a stale fallback
+is invisible whenever the RPC works:
+
+| Where | What it still holds |
 |---|---|
-| `src/lib/servicePages.js` | `price` per service page — e.g. "From KSh 15,000" on `/services/websites` |
-| `src/pages/Contact.jsx` | `PLAN_OPTIONS` — labels and figures in the plan picker |
-| `src/pages/Pricing.jsx` | the FAQ line about maintenance, and nothing else (the cards are live) |
+| `src/lib/servicePages.js` | `price.value` and spec fallbacks — one figure per page, not one per sentence |
+| `src/pages/Contact.jsx` | `PLAN_OPTIONS[].price` fallback beside each `card` name |
 | `/pricing` meta description | deliberately figure-free — keep it that way |
 
 If a figure here disagrees with the dashboard, **the dashboard is right** and the
-copy is stale. The meta description is the one exception on purpose: a hardcoded
-"websites from KSh 15,000" goes stale the first time a price changes, and two of
-the three figures it used to promise were never in the list at all.
+fallback is stale. The meta description is the one exception on purpose: a
+hardcoded "websites from KSh 15,000" goes stale the first time a price changes,
+and two of the three figures it used to promise were never in the list at all.
 
 ---
 
@@ -144,8 +161,12 @@ the three figures it used to promise were never in the list at all.
    `{ item: "Business", amount: 55000 }`. If not, change it in the dashboard UI.
 2. Publish: `framestudio_publish_pricing`, or the Publish button.
 3. Confirm: `framestudio_get_published_pricing` — the new figure should be there.
-4. Grep this repo for the old figure and update the copies in section 5.
-5. Do not "fix" it in code. There is no list in this repo to fix.
+4. Update the **fallbacks** in `src/lib/servicePages.js` and `Contact.jsx` to the
+   new figures (section 5). The pages themselves already read live — the fallback
+   is what renders before the fetch lands, so a stale one only shows for a moment
+   on a slow connection.
+5. Do not "fix" a card in code. The card is the dashboard's; only the fallbacks
+   live here.
 
 ---
 

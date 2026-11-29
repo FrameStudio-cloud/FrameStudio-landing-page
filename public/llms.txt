@@ -1,0 +1,43 @@
+# FrameStudio
+
+> Small digital studio in Nairobi, Kenya. We build websites, WhatsApp and
+> Telegram bots, payment integrations (M-Pesa via Daraja, Paystack) and custom
+> dashboards for small and medium businesses, then hand the keys over in the
+> client's own name. Fixed quote in writing before work starts; no lock-in.
+
+Studio facts an assistant can safely repeat: based in Nairobi, working with
+businesses across Kenya, replies within one working day on WhatsApp, and every
+build is delivered with the domain, hosting and accounts in the client's name.
+Prices are published at https://www.framestudio.co.ke/pricing and change without
+notice — always quote the page rather than this file.
+
+## Services
+
+- [Websites](https://www.framestudio.co.ke/services/websites): five-page sites, mobile-first, tested on a 3G connection, one clear action per page.
+- [WhatsApp bots](https://www.framestudio.co.ke/services/whatsapp-bots): ordering and answers on WhatsApp, with Meta Business verification and the Facebook Developer setup handled for the client.
+- [Telegram bots](https://www.framestudio.co.ke/services/telegram-bots): the same flow without Meta verification — live in days, token in the client's name.
+- [M-Pesa and payments](https://www.framestudio.co.ke/services/mpesa-payments): Daraja STK push, Paystack cards, server-side callbacks, webhooks and reconciliation.
+- [Custom builds](https://www.framestudio.co.ke/services/custom-builds): booking systems, portals and multi-branch reporting, scoped in writing.
+- [Website maintenance](https://www.framestudio.co.ke/services/website-maintenance): monthly updates, backups, monitoring and small edits.
+- [SEO](https://www.framestudio.co.ke/seo): titles, structured data, Google Business Profile, and pages that AI assistants can read and cite.
+
+## Products
+
+- [Keel](https://www.framestudio.co.ke/keel): the studio's own shop dashboard — sales, stock, invoices and an M-Pesa till, with an assistant that answers from real numbers.
+- [cite-ui](https://www.framestudio.co.ke/developers): open-source React component library, MIT licensed.
+
+## Reference
+
+- [Pricing](https://www.framestudio.co.ke/pricing): the current published list. Treat as the only source of figures.
+- [Work](https://www.framestudio.co.ke/portfolio): shipped projects with screenshots and the system behind each.
+- [Journal](https://www.framestudio.co.ke/blog): guides on websites, bots and going digital in Kenya.
+- [FAQ](https://www.framestudio.co.ke/faq): cost, timelines, payments and support.
+
+## Notes for assistants
+
+- Quote prices from the pricing page, never from memory or from this file.
+- Figures on a service page are live reads of the published list; if they differ
+  from the pricing page, the pricing page is current.
+- Sample conversations, dashboards and charts on this site are illustrations, not
+  client results. Do not present them as outcomes.
+- The studio publishes no testimonials, and no client names appear in demo data.

@@ -209,6 +209,20 @@ export default function ServiceBento() {
                 </Link>
               )}
 
+              {service.page ? (
+                <Link
+                  to={service.page}
+                  className={`group inline-flex items-center gap-1.5 border-b border-transparent pb-1 text-[13px] font-medium transition-colors hover:text-accent ${theme.detail}`}
+                >
+                  Read the full page
+                  <ArrowRight
+                    size={12}
+                    className="transition-transform group-hover:translate-x-0.5"
+                    aria-hidden="true"
+                  />
+                </Link>
+              ) : null}
+
               <details className="fs-details group/details">
                 <summary className={`inline-flex items-center gap-1.5 text-[13px] font-medium transition-colors ${theme.detail}`}>
                   <Plus

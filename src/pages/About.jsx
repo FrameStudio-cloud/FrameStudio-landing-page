@@ -63,9 +63,24 @@ export default function About() {
 
   return (
     <>
-      <title>About — Frame Studio | Building Digital Tools for Kenyan Businesses</title>
+      <title>About — Frame Studio | Built for Kenyan businesses</title>
       <meta name="description" content="Frame Studio builds websites and digital tools that help Kenyan businesses establish their online presence, connect with customers and work smarter." />
       <link rel="canonical" href="https://www.framestudio.co.ke/about" />
+      <script type="application/ld+json">
+        {JSON.stringify({
+          '@context': 'https://schema.org',
+          '@type': 'AboutPage',
+          name: 'About FrameStudio',
+          url: 'https://www.framestudio.co.ke/about',
+          mainEntity: {
+            '@type': 'Organization',
+            name: 'FrameStudio',
+            url: 'https://www.framestudio.co.ke',
+            areaServed: { '@type': 'Country', name: 'Kenya' },
+            address: { '@type': 'PostalAddress', addressLocality: 'Nairobi', addressCountry: 'KE' },
+          },
+        })}
+      </script>
 
       {/* Section A: Hero */}
       <section className="relative pt-28 pb-20 md:pt-36 md:pb-24 bg-ink overflow-hidden">

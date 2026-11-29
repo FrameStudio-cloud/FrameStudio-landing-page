@@ -79,6 +79,28 @@ export default function BlogPost() {
           <meta key={tag} property="article:tag" content={tag} />
         ))}
         <link rel="canonical" href={`https://www.framestudio.co.ke/blog/${post.slug}`} />
+        <script type="application/ld+json">
+          {JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'BlogPosting',
+            headline: post.title,
+            description: post.excerpt,
+            datePublished: post.date,
+            dateModified: post.date,
+            author: { '@type': 'Person', name: post.author },
+            publisher: {
+              '@type': 'Organization',
+              name: 'FrameStudio',
+              url: 'https://www.framestudio.co.ke',
+            },
+            mainEntityOfPage: {
+              '@type': 'WebPage',
+              '@id': `https://www.framestudio.co.ke/blog/${post.slug}`,
+            },
+            keywords: (post.tags || []).join(', '),
+            inLanguage: 'en-KE',
+          })}
+        </script>
 
       <div className="bg-paper">
         <div

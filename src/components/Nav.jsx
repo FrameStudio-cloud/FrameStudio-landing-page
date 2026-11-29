@@ -5,17 +5,22 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { Menu, X } from 'lucide-react'
 import LogoMark from './LogoMark'
 import NavDropdown from './NavDropdown'
+import { SERVICE_PAGES } from '../lib/servicePages'
 
 gsap.registerPlugin(ScrollTrigger)
 
 /**
  * The nav's single source. A flat item is `{ to, label }`. An item with a
  * `children` list becomes a dropdown, and its first child should be the parent
- * page itself.
+ * page itself. A child may carry a `group`; the panel prints one label above
+ * the first item of each run, so a long list reads as two short ones.
  *
- * To add a page: a flat link here, and if it lands under Services, a child
- * entry. To add one that is planned but not built, give it `soon: true` and no
- * `to` — it renders as text with a "Soon" chip instead of a dead link to a 404.
+ * The service children are built from `src/lib/servicePages.js`, so publishing a
+ * service page adds its route, its sitemap entry and its nav entry at once. Only
+ * pages that live outside the registry are typed here.
+ *
+ * To add one that is planned but not built, give it `soon: true` and no `to` —
+ * it renders as text with a "Soon" chip instead of a dead link to a 404.
  */
 const navItems = [
   {
@@ -24,19 +29,27 @@ const navItems = [
     children: [
       {
         to: '/services',
-        label: 'Everything we build',
-        desc: 'Sites, bots and dashboards, priced by scope',
+        label: 'All services',
+        desc: 'The whole studio, in one place',
       },
+      ...SERVICE_PAGES.map((page) => ({
+        to: `/services/${page.slug}`,
+        label: page.label,
+        desc: page.navDesc,
+        group: page.navGroup,
+      })),
       {
         to: '/seo',
         label: 'SEO & visibility',
         desc: 'Search, Maps and what the AI answers say',
+        group: 'Grow',
       },
       {
         to: '/keel',
         label: 'Keel — shop dashboard',
         desc: 'Our own product: till, stock and M-Pesa',
         icon: '/logos/keel-mark.png',
+        group: 'Grow',
       },
       // Planned — flip a `soon` entry into a `to` the day its route ships.
       // { label: 'Care plans', desc: 'Monthly work after launch', soon: true },

@@ -11,7 +11,9 @@
     "prerender": "node prerender.js",
     "og": "node scripts/og-image.mjs",
     "docs:shot": "node scripts/docs-shot.mjs",
+    "designs:shot": "node scripts/design-shots.mjs",
     "lint": "eslint .",
+    "seo:audit": "node scripts/seo-audit.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

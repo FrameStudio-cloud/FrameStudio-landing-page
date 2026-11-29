@@ -104,7 +104,7 @@ export default function Keel() {
       <title>Keel — the shop dashboard we built | FrameStudio</title>
       <meta
         name="description"
-        content="Keel is FrameStudio's own product: sales, stock, invoices and an M-Pesa till, with an assistant that answers from your real numbers. Free to start, KSh 1,000/month for Pro."
+        content="Keel is FrameStudio's own product: sales, stock, invoices and an M-Pesa till, with an assistant that answers from your real numbers."
       />
       <link rel="canonical" href="https://www.framestudio.co.ke/keel" />
       <script type="application/ld+json">{JSON.stringify(keelSchema)}</script>
