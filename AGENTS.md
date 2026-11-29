@@ -579,6 +579,21 @@ npm run seo:audit      # Crawl dist/ and report head-tag problems
 npm run lint           # ESLint
 ```
 
+**Routes are lazy.** `App.jsx` imports every page with `lazy(() => import(...))`
+inside one `<Suspense>`, so a visitor downloads the page they opened rather than
+the whole studio. The entry chunk went from 1,094 kB to 418 kB, with pages
+landing in 29–56 kB chunks of their own.
+
+Two things stay eager and must: `Layout` (nav, footer, chat launcher are on every
+page) and `SERVICE_PAGES` — the nav dropdown and the route list are built from the
+registry, so it is needed before the first render. A lazy registry would mean an
+empty menu until a chunk arrived.
+
+This is safe on a prerendered site only because Puppeteer waits for
+`networkidle0`: the route's chunk has loaded before the HTML is captured. The
+`<h1>` check in `prerender.js` is what proves it — if a chunk never lands, the
+route renders empty and the build fails instead of shipping a shell.
+
 **Prerendering on Vercel.** The build image has no system Chrome and none of the
 shared libraries (`libnspr4.so`) that the browser Puppeteer downloads needs, so
 `prerender.js` launches in this order: local Puppeteer → `PUPPETEER_EXECUTABLE_PATH`
