@@ -603,6 +603,15 @@ cores. A route that fails is retried once before the build is failed — transie
 navigation timeouts have twice failed a local build on pages that render
 perfectly.
 
+**Product pages are never prerendered.** Every route here is editorial: written,
+edited, worth its own title. A catalogue is not — 500 SKUs would put thirteen
+minutes of browser work on every deploy, including deploys that change nothing
+about them. Before the first product row exists, read
+**`docs/catalogue-rendering.md`**: the decision, the three alternatives and why
+each was rejected, and the two small pieces (a prerender allowlist by type, and a
+sitemap built from the database rather than from rendered routes) that have to
+land first.
+
 **Capture the reduced-motion state.** The prerender emulates
 `prefers-reduced-motion: reduce`, because every page is written to render its
 *finished* state under it — no GSAP `fromTo`, no hidden reveals, the ticker
