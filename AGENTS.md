@@ -594,6 +594,27 @@ This is safe on a prerendered site only because Puppeteer waits for
 `<h1>` check in `prerender.js` is what proves it — if a chunk never lands, the
 route renders empty and the build fails instead of shipping a shell.
 
+**Routes render four at a time.** Each route opens a tab, waits, captures and
+closes — and doing that serially spent most of a 39-route build asleep. Four
+workers cut 240s to 133s on this machine, and it is what keeps a 500-route build
+in minutes rather than an hour. `PRERENDER_CONCURRENCY` overrides it; higher is
+not free, because each tab is a real Chrome renderer and the CI box has two
+cores. A route that fails is retried once before the build is failed — transient
+navigation timeouts have twice failed a local build on pages that render
+perfectly.
+
+**Capture the reduced-motion state.** The prerender emulates
+`prefers-reduced-motion: reduce`, because every page is written to render its
+*finished* state under it — no GSAP `fromTo`, no hidden reveals, the ticker
+static. That replaced a 1500ms settle, a scroll pass at 80ms per 300px and a
+2500ms settle, which existed only to coax animations into finishing so a capture
+would not catch a section mid-fade. `scripts/*-shot.mjs` photograph sites the same
+way, so the two agree.
+
+If a page ever renders *less* under reduced motion, that is a bug in the page, not
+in the prerender — the rule is that reduced motion changes the motion, never the
+content.
+
 **Prerendering on Vercel.** The build image has no system Chrome and none of the
 shared libraries (`libnspr4.so`) that the browser Puppeteer downloads needs, so
 `prerender.js` launches in this order: local Puppeteer → `PUPPETEER_EXECUTABLE_PATH`

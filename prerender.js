@@ -319,10 +319,32 @@ async function prerender() {
     process.exit(1)
   }
 
+  /**
+   * Routes are rendered in parallel, a few at a time.
+   *
+   * Every route used to open a tab, wait, scroll, capture and close before the
+   * next one started: about six seconds each, so a 39-route build spent four
+   * minutes doing nothing but sleeping. Four workers put that near one minute,
+   * and it is the difference between a 500-page catalogue taking an hour and
+   * taking twelve minutes.
+   *
+   * Four is deliberate: each tab holds a real Chrome renderer (roughly 100–200 MB)
+   * and the CI box has 2 cores, so pushing higher trades wall-clock for memory
+   * pressure and contested CPU — which shows up as the navigation timeout, not as
+   * a speed-up. Override with PRERENDER_CONCURRENCY if a bigger runner is used.
+   *
+   * A failed route is retried once. Transient navigation timeouts have twice
+   * failed a local build on pages that render fine, and under concurrency they
+   * are more likely, not less.
+   */
+  const CONCURRENCY = Math.max(1, Number(process.env.PRERENDER_CONCURRENCY || 4))
+
   let written = 0
   let failed = 0
-  for (const route of allRoutes) {
-    console.log(`Prerendering ${route}...`)
+  const failures = []
+  let cursor = 0
+
+  async function renderRoute(route) {
     const page = await browser.newPage()
     page.setDefaultNavigationTimeout(30000)
 
@@ -334,24 +356,31 @@ async function prerender() {
 
     try {
       await page.setViewport({ width: 1440, height: 900 })
+
+      // Capture the reduced-motion state, which every page is written to render
+      // as its *finished* state: no GSAP fromTo, no hidden reveals, the ticker
+      // static, the job cycle at full strength. That is the state we want in the
+      // HTML, and it is already an invariant of the codebase — `scripts/*-shot.mjs`
+      // photograph sites the same way.
+      //
+      // It replaces a 1500ms settle, a scroll pass with an 80ms delay per 300px,
+      // and a 2500ms settle — four of the roughly six seconds each route used to
+      // cost, spent coaxing animations into finishing so the capture would not
+      // catch a section mid-fade.
+      await page.emulateMediaFeatures([
+        { name: 'prefers-reduced-motion', value: 'reduce' },
+      ])
+
       await page.goto(`http://localhost:${port}${route}`, {
         waitUntil: 'networkidle0',
       })
 
-      await page.evaluate(() => new Promise((r) => setTimeout(r, 1500)))
+      // Fonts decide where text lands; capture before they swap and the HTML is
+      // correct but the layout measurements a screenshot would take are not.
+      await page.evaluate(() => document.fonts.ready)
 
-      await page.evaluate(async () => {
-        const scrollStep = 300
-        const totalHeight = document.body.scrollHeight
-        let scrolled = 0
-        while (scrolled < totalHeight) {
-          window.scrollTo(0, scrolled)
-          await new Promise((r) => setTimeout(r, 80))
-          scrolled += scrollStep
-        }
-        window.scrollTo(0, 0)
-        await new Promise((r) => setTimeout(r, 2500))
-      })
+      // One short settle for the final React commit after the fonts resolve.
+      await page.evaluate(() => new Promise((r) => setTimeout(r, 250)))
 
       // Every page on this site has an <h1>. No heading means the app crashed
       // or never mounted, and that must fail the build rather than ship a blank.
@@ -381,15 +410,44 @@ async function prerender() {
 
       fs.mkdirSync(path.dirname(outputPath), { recursive: true })
       fs.writeFileSync(outputPath, html)
-      written++
-      console.log(`  -> ${path.relative(distDir, outputPath)}`)
-    } catch (err) {
-      failed += 1
-      console.error(`  Failed ${route}: ${err.message}`)
+      return path.relative(distDir, outputPath)
     } finally {
       await page.close()
     }
   }
+
+  async function worker() {
+    for (;;) {
+      const index = cursor++
+      if (index >= allRoutes.length) return
+
+      const route = allRoutes[index]
+      const label = `[${String(index + 1).padStart(2, '0')}/${allRoutes.length}]`
+
+      try {
+        const output = await renderRoute(route)
+        written += 1
+        console.log(`${label} ${route}`)
+        console.log(`       -> ${output}`)
+      } catch (first) {
+        try {
+          const output = await renderRoute(route)
+          written += 1
+          console.log(`${label} ${route}  (retried after: ${first.message})`)
+          console.log(`       -> ${output}`)
+        } catch (second) {
+          failed += 1
+          failures.push(route)
+          console.error(`${label} FAILED ${route}: ${second.message}`)
+        }
+      }
+    }
+  }
+
+  const started = Date.now()
+  console.log(`Rendering ${allRoutes.length} routes, ${CONCURRENCY} at a time...`)
+  await Promise.all(Array.from({ length: CONCURRENCY }, worker))
+  console.log(`Rendered in ${Math.round((Date.now() - started) / 1000)}s`)
 
   await browser.close()
   server.close()
@@ -412,6 +470,10 @@ async function prerender() {
         hasHead ? 'present' : 'MISSING'
       }`
     )
+    if (failures.length) {
+      // Named, because a count alone sends you to the log to find out which page.
+      console.error(`[prerender] failed routes: ${failures.join(', ')}`)
+    }
 
     if (String(process.env.PRERENDER_OPTIONAL || '') === '1') {
       console.error('[prerender] PRERENDER_OPTIONAL=1 — shipping a partial prerender.')
