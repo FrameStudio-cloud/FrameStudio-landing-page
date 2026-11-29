@@ -1,16 +1,31 @@
-# React + Vite
+# FrameStudio — landing site
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+`framestudio.co.ke`. React 19 + Vite + Tailwind + GSAP, prerendered to real HTML
+at build time so crawlers and link previews see the page, not a shell.
 
-Currently, two official plugins are available:
+## Where to start
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+| File | What it is |
+|---|---|
+| **`AGENTS.md`** | The rules. Design system, routes, component map, and the traps that have already cost time. Read it before editing. |
+| **`docs/pricing.md`** | The price list is **not in this repo**. How to fetch it, what comes back, and what to do when a figure changes. |
+| `docs/strategy.md` | Market research and positioning. |
+| `prerender.js` | Puppeteer pass that writes real `<title>`/`<meta>` per route and the sitemap. A build that skips it ships shells. |
 
-## React Compiler
+## Commands
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```sh
+npm run dev              # dev server
+npm run build:prerender  # the real build — must log N/N routes written
+npm run lint
+npm run og               # rebuilds public/og-image.png
+```
 
-## Expanding the ESLint configuration
+`build:prerender` is what deploys. It fails on purpose when the prerender cannot
+launch a browser, because a shell with no head tags is worse than a failed build.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## The one thing that surprises people
+
+Prices are edited in the FrameStudio dashboard, not here. `/pricing` calls
+`get_public_pricing()` and renders the newest **published** snapshot, so there is
+no plan array in this repo to change — see `docs/pricing.md`.
