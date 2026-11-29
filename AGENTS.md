@@ -603,14 +603,13 @@ cores. A route that fails is retried once before the build is failed — transie
 navigation timeouts have twice failed a local build on pages that render
 perfectly.
 
-**Product pages are never prerendered.** Every route here is editorial: written,
-edited, worth its own title. A catalogue is not — 500 SKUs would put thirteen
-minutes of browser work on every deploy, including deploys that change nothing
-about them. Before the first product row exists, read
-**`docs/catalogue-rendering.md`**: the decision, the three alternatives and why
-each was rejected, and the two small pieces (a prerender allowlist by type, and a
-sitemap built from the database rather than from rendered routes) that have to
-land first.
+**Every published row is prerendered, and that is correct.** Journal posts,
+portfolio projects and designs are editorial: written, worth their own title, and
+they change rarely — exactly what prerendering is for. The cost is linear
+(~1.5s per route, 39 routes in 61s), and **`docs/prerender-scaling.md`** records
+where that stops being free and what to do about it, in order, starting with
+"render only what changed". Read it before optimising the build or adding a
+content type that is generated from a table rather than written.
 
 **Capture the reduced-motion state.** The prerender emulates
 `prefers-reduced-motion: reduce`, because every page is written to render its
