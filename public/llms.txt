@@ -30,6 +30,8 @@ notice — always quote the page rather than this file.
 
 - [Pricing](https://www.framestudio.co.ke/pricing): the current published list. Treat as the only source of figures.
 - [Work](https://www.framestudio.co.ke/portfolio): shipped projects with screenshots and the system behind each.
+- [Websites](https://www.framestudio.co.ke/portfolio/websites): the wall — every site, as a screenshot of the page it shipped to.
+- [Designs](https://www.framestudio.co.ke/portfolio/designs): single sections and interfaces from those builds, each with its own page.
 - [Journal](https://www.framestudio.co.ke/blog): guides on websites, bots and going digital in Kenya.
 - [FAQ](https://www.framestudio.co.ke/faq): cost, timelines, payments and support.
 

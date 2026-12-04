@@ -55,7 +55,27 @@ const navItems = [
       // { label: 'Care plans', desc: 'Monthly work after launch', soon: true },
     ],
   },
-  { to: '/portfolio', label: 'Portfolio' },
+  {
+    label: 'Portfolio',
+    to: '/portfolio',
+    children: [
+      {
+        to: '/portfolio',
+        label: 'The work',
+        desc: 'Whole builds: sites, dashboards and bots',
+      },
+      {
+        to: '/portfolio/websites',
+        label: 'Websites',
+        desc: 'The wall: every site, as it shipped',
+      },
+      {
+        to: '/portfolio/designs',
+        label: 'Designs',
+        desc: 'Single sections and interfaces, hung on a line',
+      },
+    ],
+  },
   { to: '/developers', label: 'Developers' },
   { to: '/blog', label: 'Blog' },
   { to: '/pricing', label: 'Pricing' },
@@ -192,7 +212,10 @@ export default function Nav() {
     >
       <div className="absolute inset-0 bg-ink/95 backdrop-blur-md" />
       <div className="absolute -top-24 -left-20 w-80 h-80 bg-accent/[0.12] rounded-full blur-[120px] pointer-events-none" />
-      <div className="relative z-10 flex flex-col items-center justify-center h-full gap-7 px-6">
+      {/* `safe center` rather than `justify-center`: with the Services and
+          Portfolio children the list is taller than a small phone, and a plain
+          centred flex column clips its first row out of scroll reach. */}
+      <div className="relative z-10 flex h-full flex-col items-center gap-7 overflow-y-auto overscroll-contain px-6 py-24 [justify-content:safe_center]">
         {navItems.map((item) =>
           item.children ? (
             <div key={item.label} className="flex flex-col items-center gap-3">

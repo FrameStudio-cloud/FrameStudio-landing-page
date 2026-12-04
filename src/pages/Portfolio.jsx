@@ -6,6 +6,7 @@ import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { useProjects, categoriesOf } from '../lib/projects'
 import DesignShelf from '../components/portfolio/DesignShelf'
 import KeelDownload from '../components/KeelDownload'
+import PageMeta from '../components/PageMeta'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -19,6 +20,29 @@ export default function Portfolio() {
   const tabs = ['All', ...categories]
 
   const filtered = activeTab === 'All' ? projects : projects.filter((p) => p.category === activeTab)
+
+  // The whole body of work, not the filtered tab — the page has one URL, so the
+  // list it declares is the list the URL stands for.
+  const listLd = projects.length
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'CollectionPage',
+        name: 'The FrameStudio Work',
+        description:
+          'Websites, WhatsApp bots and dashboards FrameStudio has built for Kenyan businesses.',
+        url: 'https://www.framestudio.co.ke/portfolio',
+        mainEntity: {
+          '@type': 'ItemList',
+          numberOfItems: projects.length,
+          itemListElement: projects.map((project, index) => ({
+            '@type': 'ListItem',
+            position: index + 1,
+            name: project.title,
+            url: `https://www.framestudio.co.ke/portfolio/${project.slug}`,
+          })),
+        },
+      }
+    : null
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -61,9 +85,12 @@ export default function Portfolio() {
 
   return (
     <>
-      <title>Portfolio — FrameStudio | Our Work</title>
-      <meta name="description" content="Real projects built by FrameStudio — dashboards, websites, and WhatsApp bots for Kenyan businesses — plus the section designs behind them." />
-      <link rel="canonical" href="https://www.framestudio.co.ke/portfolio" />
+      <PageMeta
+        title="Portfolio — websites, bots and dashboards | FrameStudio"
+        description="Websites, WhatsApp bots and dashboards FrameStudio has built for Kenyan businesses — the screens, the system and the story behind each one."
+        path="/portfolio"
+      />
+      {listLd ? <script type="application/ld+json">{JSON.stringify(listLd)}</script> : null}
 
       <section className="relative pt-28 pb-20 md:pt-36 md:pb-24 bg-ink overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(90%_120%_at_50%_0%,#1a0e0a_0%,#0b0b0b_60%)]" />
@@ -74,7 +101,7 @@ export default function Portfolio() {
             The FrameStudio Work
           </p>
           <h1 className="mt-5 font-display text-[2.6rem] md:text-6xl lg:text-[4.6rem] font-semibold text-paper tracking-[-0.03em] leading-[0.95] text-balance">
-            Built for real. <br className="hidden md:block" /> Built <span className="accent-italic text-accent">properly.</span>
+            Work built for real, <br className="hidden md:block" /> built <span className="accent-italic text-accent">properly.</span>
           </h1>
           <p className="text-paper/55 text-lg max-w-2xl mx-auto mt-6 leading-relaxed">
             Dashboards, websites, and bots we've designed and shipped from scratch.

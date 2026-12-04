@@ -4,12 +4,33 @@
   "env": {
     "NODE_ENV": "production"
   },
+  "trailingSlash": false,
+  "redirects": [
+    { "source": "/developer", "destination": "/developers", "permanent": true }
+  ],
   "rewrites": [
-    { "source": "/(.*)", "destination": "/index.html" }
+    { "source": "/invoice", "destination": "/index.html" },
+    { "source": "/invoice/:path*", "destination": "/index.html" },
+    { "source": "/start", "destination": "/index.html" },
+    { "source": "/start/:path*", "destination": "/index.html" }
   ],
   "headers": [
     {
+      "source": "/invoice",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
+        { "key": "Cache-Control", "value": "private, no-store" }
+      ]
+    },
+    {
       "source": "/invoice/(.*)",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
+        { "key": "Cache-Control", "value": "private, no-store" }
+      ]
+    },
+    {
+      "source": "/start",
       "headers": [
         { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
         { "key": "Cache-Control", "value": "private, no-store" }

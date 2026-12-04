@@ -7,6 +7,7 @@ import FeaturedWork from '../components/FeaturedWork'
 import WhyUs from '../components/WhyUs'
 import CTA from '../components/CTA'
 import BrandWall from '../components/services/BrandWall'
+import PageMeta from '../components/PageMeta'
 
 const siteSchema = {
   "@context": "https://schema.org",
@@ -16,7 +17,10 @@ const siteSchema = {
   "description": "Digital solutions for Kenyan businesses — websites, WhatsApp bots, and business dashboards.",
   "potentialAction": {
     "@type": "SearchAction",
-    "target": "https://www.framestudio.co.ke/?q={search_term_string}",
+    // The journal's search box is the only search on the site. This used to
+    // point at `/?q=`, which ignores the query — a sitelinks searchbox that
+    // returns the home page for every term.
+    "target": "https://www.framestudio.co.ke/blog?q={search_term_string}",
     "query-input": "required name=search_term_string"
   }
 }
@@ -29,7 +33,14 @@ const orgSchema = {
   "logo": "https://www.framestudio.co.ke/android-chrome-512x512.png",
   "image": "https://www.framestudio.co.ke/og-image.png",
   "email": "email.framestudio@gmail.com",
-  "location": { "@type": "Place", "address": { "@type": "PostalAddress", "addressLocality": "Nairobi", "addressCountry": "KE" } }
+  "telephone": "+254793302518",
+  "address": { "@type": "PostalAddress", "addressLocality": "Nairobi", "addressCountry": "KE" },
+  "areaServed": { "@type": "Country", "name": "Kenya" },
+  "sameAs": [
+    "https://www.instagram.com/frame.studio12",
+    "https://youtube.com/@framestudio_ke",
+    "https://github.com/FrameStudio-cloud"
+  ]
 }
 
 export default function Home() {
@@ -39,9 +50,11 @@ export default function Home() {
 
   return (
     <>
-      <title>FrameStudio — Digital Solutions for Kenyan Businesses</title>
-        <meta name="description" content="FrameStudio builds websites, WhatsApp bots, and business dashboards for growing Kenyan businesses. Affordable, mobile-friendly, built for Kenya." />
-        <link rel="canonical" href="https://www.framestudio.co.ke/" />
+      <PageMeta
+        title="FrameStudio — Digital Solutions for Kenyan Businesses"
+        description="FrameStudio builds websites, WhatsApp bots, and business dashboards for growing Kenyan businesses. Affordable, mobile-friendly, built for Kenya."
+        path="/"
+      />
         <script type="application/ld+json">{JSON.stringify(siteSchema)}</script>
         <script type="application/ld+json">{JSON.stringify(orgSchema)}</script>
       <Hero />

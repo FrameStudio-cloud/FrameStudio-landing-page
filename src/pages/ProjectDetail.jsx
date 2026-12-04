@@ -2,6 +2,8 @@ import { useMemo, useRef } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react'
 import { useProjects } from '../lib/projects'
+import PageMeta from '../components/PageMeta'
+import { absoluteUrl, pageTitle } from '../lib/meta'
 
 export default function ProjectDetail() {
   const { slug } = useParams()
@@ -55,9 +57,16 @@ export default function ProjectDetail() {
 
   return (
     <>
-      <title>{`${project.title} | The FrameStudio Work`}</title>
-      <meta name="description" content={heroShot?.caption || project.excerpt} />
-      <link rel="canonical" href={`https://www.framestudio.co.ke/portfolio/${project.slug}`} />
+      <PageMeta
+        title={pageTitle(project.title, 'The FrameStudio Work')}
+        // The excerpt describes the job; the first screenshot's caption is a
+        // design note ("Dark hero, rotating discount badge") and reads like
+        // nonsense in a search result.
+        description={project.excerpt}
+        path={`/portfolio/${project.slug}`}
+        image={absoluteUrl(heroShot?.url)}
+        imageAlt={`${project.title} — ${project.category} by FrameStudio`}
+      />
       <script type="application/ld+json">
         {JSON.stringify({
           '@context': 'https://schema.org',
@@ -65,6 +74,7 @@ export default function ProjectDetail() {
           name: project.title,
           description: project.excerpt,
           url: `https://www.framestudio.co.ke/portfolio/${project.slug}`,
+          ...(heroShot?.url ? { image: absoluteUrl(heroShot.url) } : {}),
           ...(project.date ? { dateCreated: project.date } : {}),
           ...(project.liveUrl ? { sameAs: project.liveUrl } : {}),
           keywords: (project.tags || []).join(', '),

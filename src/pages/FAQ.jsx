@@ -3,6 +3,7 @@ import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { Link } from 'react-router-dom'
 import { ChevronDown, ArrowRight } from 'lucide-react'
+import PageMeta from '../components/PageMeta'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -64,9 +65,11 @@ export default function FAQ() {
 
   return (
     <>
-        <title>FAQ — FrameStudio | Frequently Asked Questions</title>
-        <meta name="description" content="Frequently asked questions about FrameStudio's services, pricing, timelines, M-Pesa payments, and ongoing support for Kenyan businesses." />
-        <link rel="canonical" href="https://www.framestudio.co.ke/faq" />
+        <PageMeta
+          title="FAQ — FrameStudio | Frequently Asked Questions"
+          description="Frequently asked questions about FrameStudio's services, pricing, timelines, M-Pesa payments, and ongoing support for Kenyan businesses."
+          path="/faq"
+        />
         <script type="application/ld+json">
           {JSON.stringify({
             '@context': 'https://schema.org',

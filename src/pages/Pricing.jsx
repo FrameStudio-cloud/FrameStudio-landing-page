@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { Link } from 'react-router-dom'
 import { Check, ArrowRight, ExternalLink, Star, Shield } from 'lucide-react'
 import { KEEL_PLANS, KEEL_URL } from '../lib/keel'
+import PageMeta from '../components/PageMeta'
 import { loadPricingShared } from '../lib/pricingApi'
 
 /** The Keel plans are shared with `/keel`, so the figures cannot drift. */
@@ -213,9 +214,11 @@ export default function Pricing() {
 
   return (
     <>
-        <title>Pricing — FrameStudio | What a build costs in Kenya</title>
-        <meta name="description" content="Transparent pricing for Kenyan SMEs — websites, WhatsApp bots, dashboards and AI builds. No hidden fees, no surprises." />
-        <link rel="canonical" href="https://www.framestudio.co.ke/pricing" />
+        <PageMeta
+          title="Pricing — FrameStudio | What a build costs in Kenya"
+          description="Transparent pricing for Kenyan SMEs — websites, WhatsApp bots, dashboards and M-Pesa payments. No hidden fees, no surprises."
+          path="/pricing"
+        />
 
       <section className="relative pt-28 pb-20 md:pt-36 md:pb-24 bg-ink overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(110%_90%_at_50%_0%,#1a0e0a_0%,#0b0b0b_55%)]" />

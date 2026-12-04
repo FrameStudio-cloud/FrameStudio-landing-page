@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-KE">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -15,25 +15,15 @@
     <meta name="theme-color" content="#0b0b0b" />
     <meta name="color-scheme" content="light" />
 
-    <!-- Link previews. These live in the shell on purpose: social crawlers do
-         not run JavaScript, so anything rendered by React is invisible to them.
-         This block is the safety net when prerendering fails.
-         Deliberately NOT here: title, meta description, canonical and og:url.
-         Pages own those; a static copy here would emit duplicates and win. -->
-    <meta property="og:type" content="website" />
+    <!-- Link previews. The shell keeps only the constants — site name, locale,
+         card type. Anything route-specific (title, description, image, url) is
+         rendered by PageMeta on the page itself, so the prerendered HTML holds
+         exactly one of each instead of the home page's card on every route.
+         Social crawlers do not run JavaScript, which is why this has to be in
+         the server HTML rather than set after hydration. -->
     <meta property="og:site_name" content="FrameStudio" />
     <meta property="og:locale" content="en_KE" />
-    <meta property="og:title" content="FrameStudio — Digital Solutions for Kenyan Businesses" />
-    <meta property="og:description" content="Websites, WhatsApp bots, and business dashboards for Kenyan SMEs. M-Pesa integration, real-time inventory, automated customer replies." />
-    <meta property="og:image" content="https://www.framestudio.co.ke/og-image.png" />
-    <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="FrameStudio — websites, bots and dashboards for Kenyan businesses" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="FrameStudio — Digital Solutions for Kenyan Businesses" />
-    <meta name="twitter:description" content="Websites, WhatsApp bots, and business dashboards for Kenyan SMEs." />
-    <meta name="twitter:image" content="https://www.framestudio.co.ke/og-image.png" />
 
     <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
     <link rel="preconnect" href="https://fonts.googleapis.com" />

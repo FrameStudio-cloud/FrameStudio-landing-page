@@ -1,36 +1,56 @@
 User-agent: *
 Allow: /
-
-# Transactional pages. Also sent as X-Robots-Tag in vercel.json, because a
-# crawler that ignores robots.txt still has to deal with the header.
-Disallow: /invoice/
-Disallow: /start/
+# Transactional pages. Prefix match, so /invoice and /invoice/<token> are both
+# covered — the trailing-slash form only matched the token route.
+Disallow: /invoice
+Disallow: /start
 
 # The AEO pitch on /seo is that an assistant can read and cite this site, so the
 # answer engines are allowed on purpose — named here so the permission is visible
 # rather than implied by an asterisk.
+#
+# The two Disallow lines are repeated in every group on purpose: a crawler obeys
+# only the group whose user-agent matches it most specifically, and `*` is a
+# fallback that is not merged in. A group holding only `Allow: /` would have let
+# GPTBot and friends walk straight into the invoice pages.
 User-agent: GPTBot
 Allow: /
+Disallow: /invoice
+Disallow: /start
 
 User-agent: OAI-SearchBot
 Allow: /
+Disallow: /invoice
+Disallow: /start
 
 User-agent: ChatGPT-User
 Allow: /
+Disallow: /invoice
+Disallow: /start
 
 User-agent: ClaudeBot
 Allow: /
+Disallow: /invoice
+Disallow: /start
 
 User-agent: Claude-Web
 Allow: /
+Disallow: /invoice
+Disallow: /start
 
 User-agent: PerplexityBot
 Allow: /
+Disallow: /invoice
+Disallow: /start
 
 User-agent: Google-Extended
 Allow: /
+Disallow: /invoice
+Disallow: /start
 
 User-agent: Applebot-Extended
 Allow: /
+Disallow: /invoice
+Disallow: /start
 
 Sitemap: https://www.framestudio.co.ke/sitemap.xml

@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowRight, ArrowUpRight, Search } from 'lucide-react'
 import { useBlogPosts, formatBlogDate, readingTime, kicker } from '../lib/blog'
+import PageMeta from '../components/PageMeta'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -87,6 +88,29 @@ export default function Blog() {
   const featured = filtered[0]
   const rest = filtered.slice(1)
 
+  // The journal as a collection: the same posts the page lists, so the schema
+  // cannot claim a story that is not on screen.
+  const listLd = posts.length
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'CollectionPage',
+        name: 'The FrameStudio Journal',
+        description:
+          'Build notes, honest guides and on-the-ground insight from FrameStudio.',
+        url: 'https://www.framestudio.co.ke/blog',
+        mainEntity: {
+          '@type': 'ItemList',
+          numberOfItems: posts.length,
+          itemListElement: posts.map((post, index) => ({
+            '@type': 'ListItem',
+            position: index + 1,
+            name: post.title,
+            url: `https://www.framestudio.co.ke/blog/${post.slug}`,
+          })),
+        },
+      }
+    : null
+
   const updateQuery = (value) => {
     setSearchParams(value ? { q: value } : {}, { replace: true })
   }
@@ -119,9 +143,12 @@ export default function Blog() {
 
   return (
     <>
-        <title>The FrameStudio Journal — notes on building for Kenya</title>
-        <meta name="description" content="Build notes, honest guides, and on-the-ground insight from FrameStudio. Websites, WhatsApp bots, dashboards, and going digital in Kenya." />
-        <link rel="canonical" href="https://www.framestudio.co.ke/blog" />
+        <PageMeta
+          title="The FrameStudio Journal — notes on building for Kenya"
+          description="Build notes, honest guides, and on-the-ground insight from FrameStudio. Websites, WhatsApp bots, dashboards, and going digital in Kenya."
+          path="/blog"
+        />
+        {listLd ? <script type="application/ld+json">{JSON.stringify(listLd)}</script> : null}
 
       <section ref={heroRef} className="relative pt-28 pb-16 md:pt-40 md:pb-24 bg-ink overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(90%_120%_at_50%_0%,#1a0e0a_0%,#0b0b0b_60%)]" />

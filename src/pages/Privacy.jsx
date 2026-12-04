@@ -1,4 +1,5 @@
 import PolicyLayout from './PolicyLayout'
+import PageMeta from '../components/PageMeta'
 
 const sections = [
   {
@@ -62,9 +63,11 @@ const sections = [
 export default function Privacy() {
   return (
     <>
-        <title>Privacy Policy — FrameStudio</title>
-        <meta name="description" content="FrameStudio's Privacy Policy. How we handle personal data in compliance with the Kenya Data Protection Act 2019. Nairobi-based digital agency." />
-        <link rel="canonical" href="https://www.framestudio.co.ke/privacy" />
+        <PageMeta
+          title="Privacy Policy — FrameStudio"
+          description="FrameStudio's Privacy Policy. How we handle personal data in compliance with the Kenya Data Protection Act 2019. Nairobi-based digital agency."
+          path="/privacy"
+        />
       <PolicyLayout title="Privacy Policy">
       {sections.map((s, i) => (
         <div key={i}>

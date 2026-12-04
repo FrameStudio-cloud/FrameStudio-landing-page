@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url'
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const dist = path.join(root, 'dist')
 
-const DESC_MAX = 165
+const DESC_MAX = 158
 const TITLE_MAX = 65
 
 if (!fs.existsSync(dist)) {

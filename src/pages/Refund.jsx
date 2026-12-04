@@ -1,11 +1,14 @@
 import PolicyLayout from './PolicyLayout'
+import PageMeta from '../components/PageMeta'
 
 export default function Refund() {
   return (
     <>
-      <title>Refund Policy — FrameStudio</title>
-      <meta name="description" content="FrameStudio's refund and cancellation policy. Information about deposits, milestone payments, and refund terms for digital services." />
-      <link rel="canonical" href="https://www.framestudio.co.ke/refund" />
+      <PageMeta
+        title="Refund Policy — FrameStudio"
+        description="FrameStudio's refund and cancellation policy. Information about deposits, milestone payments, and refund terms for digital services."
+        path="/refund"
+      />
       <PolicyLayout title="Refund & Cancellation Policy">
         <p className="text-ink-soft">
           Last updated: October 25, 2026

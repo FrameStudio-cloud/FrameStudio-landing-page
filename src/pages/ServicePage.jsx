@@ -21,6 +21,7 @@ import {
   WebsitePagesObject,
 } from '../components/servicepage/objects'
 import { priceWithPeriod, usePricingIndex, withPrice } from '../lib/pricing'
+import PageMeta from '../components/PageMeta'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -146,9 +147,11 @@ export default function ServicePage({ page }) {
 
   return (
     <div ref={rootRef}>
-      <title>{livePage.title}</title>
-      <meta name="description" content={livePage.description} />
-      <link rel="canonical" href={`${BASE}/services/${page.slug}`} />
+      <PageMeta
+        title={livePage.title}
+        description={livePage.description}
+        path={`/services/${page.slug}`}
+      />
       <script type="application/ld+json">{JSON.stringify(buildSchema(livePage))}</script>
 
       <div ref={heroRef}>

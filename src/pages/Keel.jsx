@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { Link } from 'react-router-dom'
 import { ArrowRight, ArrowUpRight, Check, ExternalLink, MessageCircle } from 'lucide-react'
 import { Mascot } from 'framestudio-mascot/react'
+import PageMeta from '../components/PageMeta'
 import ShotFrame from '../components/keel/ShotFrame'
 import AssistantDemo from '../components/keel/AssistantDemo'
 import StkSteps from '../components/keel/StkSteps'
@@ -101,12 +102,11 @@ export default function Keel() {
 
   return (
     <div ref={rootRef}>
-      <title>Keel — the shop dashboard we built | FrameStudio</title>
-      <meta
-        name="description"
-        content="Keel is FrameStudio's own product: sales, stock, invoices and an M-Pesa till, with an assistant that answers from your real numbers."
+      <PageMeta
+        title="Keel — the shop dashboard we built | FrameStudio"
+        description="Keel is FrameStudio's own product: sales, stock, invoices and an M-Pesa till, with an assistant that answers from your real numbers."
+        path="/keel"
       />
-      <link rel="canonical" href="https://www.framestudio.co.ke/keel" />
       <script type="application/ld+json">{JSON.stringify(keelSchema)}</script>
 
       {/* Hero ------------------------------------------------------------------ */}

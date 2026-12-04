@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ArrowUpRight } from 'lucide-react'
+import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { useDesigns } from '../../lib/projects'
 
 /**
@@ -10,13 +10,19 @@ import { useDesigns } from '../../lib/projects'
  * rather than whole builds, so each one opens its own page instead of a case
  * study, and the type sits on the image rather than under it.
  *
- * Cards come from the dashboard (`kind = 'design'` in portfolio_projects). The
- * seed file in lib/designs supplies them only until a design is published.
+ * This is a sampler, not the index: the three most recent pieces, and a link to
+ * `/portfolio/designs` where the whole set hangs on a spine. Two pages showing
+ * every piece at full length would compete with each other.
+ *
+ * Cards come from the dashboard (`kind = 'design'` in portfolio_projects).
+ * There is no seed file: with nothing published the section returns null.
  */
 export default function DesignShelf() {
   const { designs } = useDesigns()
 
   if (!designs.length) return null
+
+  const shown = designs.slice(0, 3)
 
   return (
     <section id="designs" className="bg-cream py-20 md:py-28">
@@ -38,14 +44,27 @@ export default function DesignShelf() {
             </h2>
           </div>
 
-          <p className="max-w-sm text-[15px] leading-relaxed text-ink-soft lg:text-right">
-            Heroes, interfaces and documents, photographed from the pages they shipped on.
-            Open one to see the screens and the thinking behind it.
-          </p>
+          <div className="max-w-sm lg:text-right">
+            <p className="text-[15px] leading-relaxed text-ink-soft">
+              Heroes, interfaces and documents, photographed from the pages they shipped on.
+              Open one to see the screens and the thinking behind it.
+            </p>
+            <Link
+              to="/portfolio/designs"
+              className="group mt-5 inline-flex items-center gap-1.5 border-b border-ink/20 pb-1 font-mono text-[10px] uppercase tracking-[0.18em] text-ink transition-colors hover:border-accent hover:text-accent"
+            >
+              All {designs.length} on the spine
+              <ArrowRight
+                size={13}
+                aria-hidden="true"
+                className="transition-transform group-hover:translate-x-0.5"
+              />
+            </Link>
+          </div>
         </div>
 
         <div className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {designs.map((design) => (
+          {shown.map((design) => (
             <Link
               key={design.slug}
               to={`/portfolio/designs/${design.slug}`}

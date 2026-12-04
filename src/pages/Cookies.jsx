@@ -1,11 +1,14 @@
 import PolicyLayout from './PolicyLayout'
+import PageMeta from '../components/PageMeta'
 
 export default function Cookies() {
   return (
     <>
-      <title>Cookie Policy — FrameStudio</title>
-      <meta name="description" content="FrameStudio Cookie Policy. We do not use cookies, tracking pixels, or similar technologies on framestudio.co.ke." />
-      <link rel="canonical" href="https://www.framestudio.co.ke/cookies" />
+      <PageMeta
+        title="Cookie Policy — FrameStudio"
+        description="FrameStudio Cookie Policy. We do not use cookies, tracking pixels, or similar technologies on framestudio.co.ke."
+        path="/cookies"
+      />
       <PolicyLayout title="Cookie Policy">
         <p className="text-ink-soft">
           Last updated: October 25, 2026

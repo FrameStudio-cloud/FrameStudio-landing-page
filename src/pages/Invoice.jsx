@@ -521,6 +521,7 @@ export default function Invoice() {
       <title>{title}</title>
       <meta name="robots" content="noindex, nofollow" />
       <meta
+        name="description"
         content={
           invoice
             ? `${formatKES(balanceDue(invoice) || invoice.total)} ${

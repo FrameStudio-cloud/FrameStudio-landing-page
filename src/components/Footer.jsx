@@ -105,6 +105,7 @@ export default function Footer() {
             <h4 className="font-mono text-[10px] uppercase tracking-[0.22em] text-paper/35 mb-4">Contact</h4>
             <ul className="space-y-2.5 text-sm">
               <li><a href="mailto:email.framestudio@gmail.com" className="break-words text-paper/50 hover:text-accent transition-colors">email.framestudio@gmail.com</a></li>
+              <li><Link to="/faq" className="text-paper/50 hover:text-accent transition-colors">FAQ</Link></li>
               <li><Link to="/contact" className="text-paper/50 hover:text-accent transition-colors">Nairobi, Kenya</Link></li>
             </ul>
           </div>

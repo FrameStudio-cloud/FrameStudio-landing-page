@@ -96,23 +96,48 @@ Social crawlers (WhatsApp, Facebook, X, Slack, LinkedIn) **do not run JavaScript
 Anything React renders is invisible to them, so the share tags must exist in the
 HTML the server returns.
 
-- `index.html` holds the shell-level `og:*` / `twitter:*` block and the
-  `og:image` (1200×630). This is the safety net when prerendering fails.
-- `index.html` deliberately does **not** contain `<title>`, `meta description`,
-  `canonical` or `og:url`. Pages own those. A static copy here wins in document
-  order and silently overrides the page's own value (this once made every tab
-  read "FrameStudio" and every canonical point at the homepage).
-- Pages keep `<title>`, `<meta name="description">` and `<link rel="canonical">`
-  only. Do not add per-page `og:*` — the shell already provides it, and
-  duplicates are ambiguous.
+- `index.html` keeps only the **constants** — `og:site_name`, `og:locale` and
+  `twitter:card`. Everything route-specific (`og:title`, `og:description`,
+  `og:image`, `og:url`, the Twitter mirrors) is rendered by
+  `src/components/PageMeta.jsx` on the page, so the prerendered HTML holds
+  exactly one set. The shell used to carry the whole OG block, which is why
+  every shared service page previewed as the home page and no page had an
+  `og:url` at all.
+- `index.html` also deliberately does **not** contain `<title>`,
+  `meta description` or `canonical`. Pages own those. A static copy here wins in
+  document order and silently overrides the page's own value (this once made
+  every tab read "FrameStudio" and every canonical point at the homepage).
+- Every page renders `<PageMeta title description path />`. It emits the title,
+  description, canonical, `og:url/title/description/type/image`, the Twitter
+  mirrors and the `article:*` fields. **Do not hand-write those tags per page**:
+  the component is what keeps them in one place and inside the budget.
+- `src/lib/meta.js` holds the budgets: `pageTitle()` drops `| The FrameStudio
+  Journal` (then `| FrameStudio`) before it ever truncates, and
+  `pageDescription()` cuts at a word boundary at 158 characters. Pass a
+  dashboard title or excerpt through them, never straight into the tag.
+- `src/main.jsx` removes the prerendered metadata before React mounts. React 19
+  hoists its own copies but never adopts the static ones, so without this every
+  page carried **two** titles, descriptions and canonicals in the DOM — and
+  after an in-app navigation, two different canonicals. The tags a non-JS
+  crawler reads are untouched; this only clears them once the app takes over. A
+  new page-level head tag rendered outside `PageMeta` must be added to that
+  list, or it will duplicate.
 - `npm run og` rebuilds `public/og-image.png` from `scripts/og-card.html`
   (HTML → Puppeteer, so the card uses the real fonts and tokens). Edit the HTML,
   not the PNG.
+- `public/404.html` is served by Vercel with a real **404** status for any path
+  that is neither a prerendered page nor one of the client-only routes in the
+  `rewrites` list (`/invoice*`, `/start*`). That list is the only thing between a
+  valid app URL and the 404 page: add a route to `App.jsx` that is not
+  prerendered and it needs a rewrite too. Do not restore a catch-all rewrite —
+  it served the home page with a 200 for every unknown URL.
 - `npm run build:prerender` must log `<N>/<N> routes written with real head tags`.
   N grows with blog posts and portfolio projects, so check that the count matches
-  the route list rather than memorising a number. If it logs `PRERENDER SKIPPED`,
-  deploys fall back to the shell tags and Google gets an empty page — fix the
-  browser launch, don't ignore it.
+  the route list rather than memorising a number. The prerender also fails a
+  route that still shows a loading skeleton after 15s, because a data-driven
+  page captured mid-load used to pass the `<h1>` check and ship empty. If it logs
+  `PRERENDER SKIPPED`, deploys fall back to the shell tags and Google gets an
+  empty page — fix the browser launch, don't ignore it.
 - After changing the image, re-scrape: Facebook Sharing Debugger, X Card
   Validator, and WhatsApp (which caches aggressively — bump the filename or add
   a query string to force a new fetch).
@@ -122,7 +147,7 @@ HTML the server returns.
 Everything below is checked by hand at the end of a batch of work, because none of
 it fails a test suite. The prerender guard is the exception — it fails the build.
 
-- **Every route is prerendered.** 39 pages at the time of writing: 15 static, six
+- **Every route is prerendered.** 41 pages at the time of writing: 17 static, six
   service pages, and the blog, portfolio and design rows from the dashboard. The
   count moves with published content, so trust the `N/N` line rather than a
   number written down here.
@@ -143,17 +168,22 @@ it fails a test suite. The prerender guard is the exception — it fails the bui
 - **Structured data, by page:** home `Organization` + `WebSite`; every service page
   `Service` + `FAQPage` + `BreadcrumbList`; `/faq` `FAQPage`; each journal post
   `BlogPosting`; each portfolio project and design `CreativeWork`; `/about`
-  `AboutPage`; `/contact` `ContactPage`; `/keel` `SoftwareApplication`. Blog and
-  portfolio schema is built from the dashboard row, so a missing field is a broken
-  payload to fix in the dashboard, not in the JSX.
+  `AboutPage`; `/contact` `ContactPage`; `/keel` `SoftwareApplication`; `/portfolio`
+  and `/blog` `CollectionPage` + `ItemList`; the design
+  spine `/portfolio/designs` and the websites wall `/portfolio/websites` the same.
+  Blog and portfolio schema is built from the dashboard row, so a missing field is
+  a broken payload to fix in the dashboard, not in the JSX.
 - **The four policy pages and `/pricing` carry no JSON-LD on purpose.** A legal
   page's `WebPage` adds nothing Google acts on, and an `OfferCatalog` built from
   the live list would be a second copy of the figures we just stopped copying.
-- **One `<h1>` per page, one `<title>`, one canonical.** The audit script below
-  catches a second `h1` or a missing canonical.
-- **Meta descriptions stay under ~158 characters.** Google truncates past that and
+- **One `<h1>` per page, one `<title>`, one canonical.** The audit script reads
+  the static HTML, which is what a non-JS crawler sees. The live DOM is kept to
+  one of each by the strip in `src/main.jsx`; a duplicate there is a head tag
+  rendered outside `PageMeta`.
+- **Meta descriptions stay under 158 characters.** Google truncates past that and
   a cut-off price reads like a mistake. Service pages fill their figure from
-  `{price}` at render time, so the length is checked after substitution.
+  `{price}` at render time, so the length is checked after substitution, and
+  `PageMeta` enforces the budget on whatever the dashboard sends.
 - **`{price}` must never survive to HTML.** `prerender.js` fails a route that
   contains the token, because an unfilled one ships the literal string
   `… from {price}.` to a customer.
@@ -183,8 +213,10 @@ It prints only problems. An empty report is the pass — plus the prerender's ow
 | `/keel` | Keel | `src/pages/Keel.jsx` — the studio's page about its own product (see below) |
 | `/about` | About | `src/pages/About.jsx` |
 | `/portfolio` | Portfolio | `src/pages/Portfolio.jsx` — project grid + the design shelf (see below) |
-| `/portfolio/:slug` | Project Detail | `src/pages/ProjectDetail.jsx` |
+| `/portfolio/websites` | Websites | `src/pages/Websites.jsx` — the wall (see below) |
+| `/portfolio/designs` | Designs | `src/pages/Designs.jsx` — the spine (see below) |
 | `/portfolio/designs/:slug` | Design Detail | `src/pages/DesignDetail.jsx` — declared before `/portfolio/:slug` |
+| `/portfolio/:slug` | Project Detail | `src/pages/ProjectDetail.jsx` |
 | `/developers` | Developers | `src/pages/Developers.jsx` — cite-ui showcase (see below) |
 | `/developer` | redirect | `Navigate` to `/developers` for singular-URL typos |
 | `/pricing` | Pricing | `src/pages/Pricing.jsx` |
@@ -222,6 +254,9 @@ same way a project gets a card.
 - `src/components/portfolio/DesignShelf.jsx` — the cards. Same furniture as the
   project cards on purpose (thumbnail, name, way in); the type chip sits on the
   image because the unit is smaller, not because it is a different website.
+  **It shows three pieces and links to `/portfolio/designs`** for the rest. The
+  shelf is the sampler; showing everything here and again on the spine would make
+  two pages compete for the same list.
 - `src/pages/DesignDetail.jsx` — `/portfolio/designs/:slug`. Same skeleton as
   ProjectDetail: header → screens → the system → the thinking → next. The route
   is declared **before** `/portfolio/:slug` so it is not read as a project
@@ -242,6 +277,98 @@ same way a project gets a card.
   not in its own typeface is a lie.
 - Empty is fine. With no entries the section returns `null` rather than
   rendering a heading over nothing.
+
+## Designs Spine (`/portfolio/designs`)
+
+The full index of design pieces, as a centre spine with one piece per rung and
+the sides alternating — image on the rail, words across it. It replaced the idea
+of a second card grid: a design is a single section, and a line gives each one a
+moment that a 3-up grid flattens away.
+
+- `src/pages/Designs.jsx` — hero, spine, close. `src/components/portfolio/SpineEntry.jsx`
+  — one rung: the image column, the words column, the bullet on the line.
+- **The rail is one element, positioned once.** It sits on the container's centre
+  line (`left-1/2`, 1px, `ink/15`) and every row is a two-column grid whose halves
+  end and start at it. Nothing is measured, so a tall entry or a `contain` crop
+  cannot bow the line. Below `md` the same line moves to `left-10` and the rows
+  stack with `pl-10`; the bullet sits at `left-4` inside the row, which is the
+  same 40px. Move one and the other must move with it — they are two numbers
+  pretending to be one.
+- **Order is the dashboard's `sort_order`**, then `date desc`, straight from
+  `fetchPortfolio()`. It is not chronological and the copy says "arranged by hand
+  rather than by date". Reordering the spine is a drag in the dashboard; there is
+  no local list to edit.
+- **No shuffle.** It was considered and dropped: randomising on the client would
+  reorder the page after hydration and disagree with the prerendered HTML and the
+  `ItemList` order. If randomness ever comes back, it has to be seeded, and the
+  copy has to admit it.
+- The index chips (`01`, `02`…) give the descent a shape; they are not dates.
+- The rail draws itself once when the list enters (`scaleY`, `once: true`), not
+  scrubbed to scroll — a scrubbed line leaves bullets below the fold hanging on
+  bare paper. Rows are `data-reveal`; under `prefers-reduced-motion` the line is
+  simply full and every row renders at final state, which is what the prerender
+  captures.
+- **Both states have to look deliberate**: loading is the rail plus two skeleton
+  rungs, and an empty table is an `<h1>` with a "Nothing on the shelf yet" block —
+  the `<h1>` stays because `prerender.js` fails a route without one.
+- Head tags: own title, description, canonical, and `CollectionPage` + `ItemList`
+  built from the same array that is on screen. No per-page `og:*`.
+- Reached from the **Portfolio dropdown** (Work / Websites / Designs), from the
+  shelf's "All N on the spine" link, and from the back link on every design
+  detail page.
+
+## Websites Wall (`/portfolio/websites`)
+
+Whole builds (`category = 'Websites'`) as an image wall: no cards, no borders, no
+padding — the screenshot is the object. The words arrive on hover, the way a
+gallery label does. The 4 section pieces are **not** here; they are the spine.
+Nothing on this page is a sequence, so it is a grid, deliberately.
+
+- `src/pages/Websites.jsx` (header, wall, loading, empty, close) +
+  `src/components/portfolio/WallTile.jsx` (one tile).
+- **Data is the same read as `/portfolio`** — `useProjects()` → `projects.filter(p => p.category === 'Websites')`.
+  `fetchPortfolio` has already split designs out, so the filter is enough. A site
+  published in the dashboard appears here with no second step; there is no local
+  list.
+- **One caption, two positions.** Below `sm` it sits under the image, because a
+  phone has no hover and an unlabelled wall is untappable. From `sm` it is
+  absolutely positioned on the bottom edge with a scrim (`ink/95 → transparent`)
+  at `opacity-0`, shown on `group-hover` **and** `group-focus-within`. The text
+  is always in the DOM: that is what the crawler and the screen reader read, so
+  do not swap it for a `hidden` duplicate.
+- **No metrics.** No likes, views, author row or date — the reference had them
+  and this page does not.
+- **Only the title is revealed**, not the category: everything on this page is a
+  website, so a "WEBSITES" label would be noise.
+- The ↗ in the corner exists because a wall of screenshots has no other
+  affordance. It is `sm:` only — the mobile caption already says it is a link.
+- **No entrance animation on purpose.** Seven screenshots fading in as you scroll
+  is a page that flickers; the only motion is the caption and a
+  `motion-safe` image scale, both skipped under `prefers-reduced-motion`.
+- Grid is `1 / 2 (sm) / 3 (lg)`, and 3 is the ceiling: four across turned the
+  screenshots into thumbnails.
+- Empty and loading both render deliberately: six skeleton tiles, and an `<h1>`
+  with a "No websites on the wall yet" block. The `<h1>` stays or `prerender.js`
+  fails the route.
+- `CollectionPage` + `ItemList` from the same array on screen, own title,
+  description and canonical, no per-page `og:*`.
+- **It overlaps `/portfolio`'s "Websites" tab by design.** One is the written,
+  filterable index; this is the screenshot wall. Both link to the same project
+  pages, and neither is treated as a search page — the wall has almost no text at
+  rest, so it ranks for the studio name and nothing else. That is the trade.
+
+### Nav: `Portfolio` is a dropdown
+
+`navItems` in `Nav.jsx` gives Portfolio `children: [The work, Websites, Designs]`,
+the same shape as Services, and its parent row is `/portfolio` itself.
+`NavDropdown` needs no change for this — it derives its own active state from
+`items`. One consequence: the mobile overlay lists Portfolio + Websites + Designs,
+and those extra rows are what pushed the overlay past a 844px viewport, so the
+overlay body is now `overflow-y-auto` with `[justify-content:safe_center]`
+(centred when it fits, scrollable when it does not). Do not put `justify-center`
+back on an overflowing flex column: it clips the top row.
+
+---
 
 ## Developers Page (`/developers`)
 
@@ -323,7 +450,7 @@ Each claim made on `/services` gets its own page, because a bento tile cannot ra
 | `/services/websites` | website design Kenya, web developer Nairobi | From KSh 15,000 |
 | `/services/whatsapp-bots` | WhatsApp bot Kenya, chatbot for business | From KSh 25,000 |
 | `/services/telegram-bots` | Telegram bot Kenya, bot without verification | From KSh 15,000 |
-| `/services/mpesa-payments` | M-Pesa integration, Daraja, STK push | Included in Business — from KSh 35,000 |
+| `/services/mpesa-payments` | M-Pesa integration, Daraja, STK push | Included in Business — from KSh 55,000 |
 | `/services/custom-builds` | custom software, booking system, portal Kenya | Quoted per scope (no figure published) |
 | `/services/website-maintenance` | website maintenance Kenya, monthly support | From KSh 3,000 / month |
 
@@ -533,7 +660,7 @@ Gotchas:
 
 - `src/App.jsx` — BrowserRouter, Layout wrapper, 12 routes
 - `src/components/Layout.jsx` — Nav + Outlet + Footer
-- `src/components/Nav.jsx` — Links: Services (dropdown), Portfolio, Developers, Blog, Pricing, About, Contact + "Get Started"
+- `src/components/Nav.jsx` — Links: Services (dropdown), Portfolio (dropdown: Work / Designs), Developers, Blog, Pricing, About, Contact + "Get Started"
 - `src/components/Footer.jsx` — 4-column footer with social icons (WhatsApp, Instagram, LinkedIn, Facebook, X/Twitter, YouTube, TikTok, GitHub)
 - `src/pages/Home.jsx` — Imports Hero, Services, WhyUs, CTA components
 
@@ -589,10 +716,12 @@ page) and `SERVICE_PAGES` — the nav dropdown and the route list are built from
 registry, so it is needed before the first render. A lazy registry would mean an
 empty menu until a chunk arrived.
 
-This is safe on a prerendered site only because Puppeteer waits for
-`networkidle0`: the route's chunk has loaded before the HTML is captured. The
-`<h1>` check in `prerender.js` is what proves it — if a chunk never lands, the
-route renders empty and the build fails instead of shipping a shell.
+This is safe on a prerendered site because Puppeteer waits for the route to
+actually render: the page loads with `domcontentloaded`, then the build waits
+until a heading or a loading indicator is on screen, waits for the indicator to
+clear, and only then captures. The `<h1>` check is what proves it — if a chunk
+never lands, nothing ever renders and the build fails instead of shipping a
+shell.
 
 **Routes render four at a time.** Each route opens a tab, waits, captures and
 closes — and doing that serially spent most of a 39-route build asleep. Four
@@ -637,7 +766,7 @@ crawler, and once shipped that way for weeks before anyone noticed.
 
 ## Dependencies
 
-react 19, react-dom 19, react-router-dom 7, gsap 3, lucide-react, motion (Framer Motion), react-helmet-async
+react 19, react-dom 19, react-router-dom 7, gsap 3, lucide-react, motion (Framer Motion), framestudio-mascot, @supabase/supabase-js
 
 ## Key Changes Made (Session July 2026)
 
@@ -711,12 +840,13 @@ react 19, react-dom 19, react-router-dom 7, gsap 3, lucide-react, motion (Framer
 - `src/pages/Privacy.jsx` — Full 13-section Privacy Policy (Kenya Data Protection Act 2019)
 - Replaced "under construction" placeholders on both pages
 
-### SEO & Crawlability (July 2026)
-- `public/robots.txt` — Allows all crawlers, points to sitemap
-- `public/sitemap.xml` — Lists all 12 routes with priorities and changefreq
-- `react-helmet-async` installed — all 12 pages have unique `<Helmet>` blocks with title, description, OG tags, Twitter card, canonical URL
+### SEO & Crawlability
+- `public/robots.txt` — allows crawling, names the answer engines, disallows the transactional routes (the Disallows are repeated in every named group, because robots.txt groups are not merged)
+- `public/sitemap.xml` — the **fallback only**. The real sitemap is generated into `dist/` by `prerender.js` from the same route list it renders, and `lastmod` is written only where the date is known (blog index + published rows)
+- Head tags are React 19 native metadata rendered through `src/components/PageMeta.jsx`; titles and descriptions go through `src/lib/meta.js`, which holds the length budgets. There is no `react-helmet-async` in this repo
+- `public/404.html` — served by Vercel with a 404 status for unknown paths; the catch-all rewrite is gone on purpose
 - Home page also includes JSON-LD structured data (`WebSite` + `Organization` schemas)
-- Prerendering via `prerender.js` (Puppeteer) — generates static HTML for every route at build time via `npm run build:prerender`
+- Prerendering via `prerender.js` (Puppeteer) — generates static HTML for every route at build time via `npm run build:prerender`; a route still showing a loading skeleton after 15s fails the build
 - GSAP ScrollTrigger handled by scrolling through the full page height during prerender capture
 - Prerender output written to `dist/<route>/index.html` for each route; the root `/` overwrites `dist/index.html`
 - `prerender.js` serves files from `dist/` via Node `http` module and renders each route with Puppeteer (`headless: true`, 1440×900 viewport)

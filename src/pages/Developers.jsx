@@ -4,6 +4,7 @@ import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ArrowRight, ArrowUpRight, Check, Plus } from 'lucide-react'
 import ComponentLab from '../components/developers/ComponentLab'
+import PageMeta from '../components/PageMeta'
 import CopyButton from '../components/developers/CopyButton'
 import { OPEN_SEATS, useTeam } from '../lib/team'
 
@@ -105,12 +106,11 @@ export default function Developers() {
 
   return (
     <div ref={pageRef}>
-      <title>Developers — cite-ui, the component library behind FrameStudio</title>
-      <meta
-        name="description"
-        content="cite-ui is FrameStudio's open-source React component library. 39 components, zero runtime dependencies, MIT licensed. Try the live demos or install it."
+      <PageMeta
+        title="Developers — cite-ui, the component library behind FrameStudio"
+        description="cite-ui is FrameStudio's open-source React component library. 39 components, zero runtime dependencies, MIT licensed. Try the live demos or install it."
+        path="/developers"
       />
-      <link rel="canonical" href="https://www.framestudio.co.ke/developers" />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(SOFTWARE_LD) }} />
 
       {/* Hero */}

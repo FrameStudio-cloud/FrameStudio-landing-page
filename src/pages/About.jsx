@@ -3,6 +3,7 @@ import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { Link } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
+import PageMeta from '../components/PageMeta'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -63,9 +64,11 @@ export default function About() {
 
   return (
     <>
-      <title>About — Frame Studio | Built for Kenyan businesses</title>
-      <meta name="description" content="Frame Studio builds websites and digital tools that help Kenyan businesses establish their online presence, connect with customers and work smarter." />
-      <link rel="canonical" href="https://www.framestudio.co.ke/about" />
+      <PageMeta
+        title="About — FrameStudio | Built for Kenyan businesses"
+        description="FrameStudio is a Nairobi studio building websites, WhatsApp bots and dashboards for Kenyan businesses — the story, the stack, and how we work."
+        path="/about"
+      />
       <script type="application/ld+json">
         {JSON.stringify({
           '@context': 'https://schema.org',

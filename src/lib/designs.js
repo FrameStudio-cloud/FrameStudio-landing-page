@@ -13,12 +13,8 @@
  * the first image, and `live_url` is the page the section lives on.
  *
  * Shape a design ends up in:
- *   slug, title, type, year, page, path, cover, coverFit, excerpt,
- *   screens: [{ src, title, caption }],
- *   notes:   [{ type: 'heading' | 'paragraph', text }],
- *   palette: [{ name, hex, role }],
- *   fonts:   [{ name, role, specimen }],
- *   tools:   ['React', …]
+ *   slug, title, type, date, year, page, path, liveUrl, cover, coverFit,
+ *   excerpt, screens: [{ src, title, caption }], notes, palette, fonts, tools
  */
 
 export function normalizeDesignRow(row) {
@@ -29,9 +25,11 @@ export function normalizeDesignRow(row) {
     slug: row.slug,
     title: row.title,
     type: row.category || 'Section',
+    date: (row.date || '').slice(0, 10),
     year: (row.date || '').slice(0, 4),
     page: pageLabel(path),
     path,
+    liveUrl: path,
     cover: shots[0]?.url || '',
     coverFit: row.coverFit === 'contain' ? 'contain' : 'cover',
     excerpt: row.excerpt || '',

@@ -28,6 +28,8 @@ const Seo = lazy(() => import('./pages/Seo'))
 const Keel = lazy(() => import('./pages/Keel'))
 const About = lazy(() => import('./pages/About'))
 const Portfolio = lazy(() => import('./pages/Portfolio'))
+const Websites = lazy(() => import('./pages/Websites'))
+const Designs = lazy(() => import('./pages/Designs'))
 const ProjectDetail = lazy(() => import('./pages/ProjectDetail'))
 const DesignDetail = lazy(() => import('./pages/DesignDetail'))
 const Developers = lazy(() => import('./pages/Developers'))
@@ -75,8 +77,10 @@ export default function App() {
             <Route path="/keel" element={<Keel />} />
             <Route path="/about" element={<About />} />
             <Route path="/portfolio" element={<Portfolio />} />
-            {/* Before the generic detail route: /portfolio/designs/<slug> is the
-                design shelf's own page, not a project called "designs". */}
+            {/* Collection indexes, declared before the generic detail route so
+                neither is read as a project called "websites" or "designs". */}
+            <Route path="/portfolio/websites" element={<Websites />} />
+            <Route path="/portfolio/designs" element={<Designs />} />
             <Route path="/portfolio/designs/:slug" element={<DesignDetail />} />
             <Route path="/portfolio/:slug" element={<ProjectDetail />} />
             <Route path="/developers" element={<Developers />} />

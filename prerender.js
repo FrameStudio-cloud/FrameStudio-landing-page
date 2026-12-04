@@ -9,7 +9,8 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const distDir = path.join(__dirname, 'dist')
 
 const routes = [
-  '/', '/services', '/seo', '/keel', '/about', '/portfolio', '/developers', '/pricing',
+  '/', '/services', '/seo', '/keel', '/about', '/portfolio', '/portfolio/designs',
+  '/portfolio/websites', '/developers', '/pricing',
   '/contact', '/faq', '/blog', '/terms', '/privacy',
   '/refund', '/cookies',
   // Service pages come from the registry, so a new page is prerendered and added
@@ -159,6 +160,8 @@ function writeSitemap(blogPosts, projectPosts, designPosts = []) {
     { path: '/keel', priority: '0.8' },
     { path: '/about', priority: '0.7' },
     { path: '/portfolio', priority: '0.8' },
+    { path: '/portfolio/designs', priority: '0.7' },
+    { path: '/portfolio/websites', priority: '0.7' },
     { path: '/developers', priority: '0.8' },
     { path: '/pricing', priority: '0.8' },
     { path: '/contact', priority: '0.7' },
@@ -170,12 +173,18 @@ function writeSitemap(blogPosts, projectPosts, designPosts = []) {
     { path: '/cookies', priority: '0.3' },
   ]
 
+  // `lastmod` is written only where the date is actually known. Stamping the
+  // build date on the static routes told Google that 22 pages changed on every
+  // deploy — the fastest way to teach it to ignore the field. The blog index can
+  // use its newest post; everything else omits it and Google falls back to its
+  // own crawl date, which is at least true.
   const urls = staticRoutes
     .map((r) => {
-      const lastmod = r.path === '/blog' && blogPosts.length
-        ? blogPosts[0].date
-        : today
-      return `  <url>\n    <loc>${base}${r.path}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <priority>${r.priority}</priority>\n  </url>`
+      const lastmod =
+        r.path === '/blog' && blogPosts.length ? blogPosts[0].date : ''
+      return `  <url>\n    <loc>${base}${r.path}</loc>${
+        lastmod ? `\n    <lastmod>${lastmod}</lastmod>` : ''
+      }\n    <priority>${r.priority}</priority>\n  </url>`
     })
     .concat(
       blogPosts.map((p) => `  <url>\n    <loc>${base}${p.slug}</loc>\n    <lastmod>${p.date || today}</lastmod>\n    <priority>0.8</priority>\n  </url>`)
@@ -209,11 +218,29 @@ async function prerender() {
   ]
   console.log(`Prerendering ${allRoutes.length} routes (${blogPosts.length} blog posts, ${projectPosts.length} projects, ${designPosts.length} designs)...`)
 
+  // The app shell has to survive two things: the first route overwriting
+  // `dist/index.html`, and a second `npm run prerender` on the same dist. It is
+  // cached in node_modules/.cache rather than inside dist, because anything in
+  // dist is deployed — an unlinked `_index.original.html` was being served.
+  //
+  // Only a real shell may be cached. After a prerender, `dist/index.html` is the
+  // home page, and caching that would make every route render the home page.
   const indexPath = path.join(distDir, 'index.html')
-  const originalIndex = path.join(distDir, '_index.original.html')
+  const shellCache = path.join(__dirname, 'node_modules', '.cache', 'framestudio-shell.html')
 
-  if (!fs.existsSync(originalIndex)) {
-    fs.copyFileSync(indexPath, originalIndex)
+  let shell = ''
+  if (fs.existsSync(indexPath)) {
+    const candidate = fs.readFileSync(indexPath, 'utf-8')
+    if (/<div id="root">\s*<\/div>/.test(candidate)) {
+      shell = candidate
+      fs.mkdirSync(path.dirname(shellCache), { recursive: true })
+      fs.writeFileSync(shellCache, shell)
+    }
+  }
+  if (!shell && fs.existsSync(shellCache)) shell = fs.readFileSync(shellCache, 'utf-8')
+  if (!shell) {
+    console.error('No app shell found. Run `npm run build:prerender` so `vite build` writes one.')
+    process.exit(1)
   }
 
   console.log('Starting prerender server...')
@@ -221,9 +248,8 @@ async function prerender() {
   const server = http.createServer((req, res) => {
     const url = new URL(req.url, `http://${req.headers.host}`)
     if (!path.extname(url.pathname)) {
-      const indexContent = fs.readFileSync(originalIndex, 'utf-8')
       res.writeHead(200, { 'Content-Type': 'text/html' })
-      res.end(indexContent)
+      res.end(shell)
       return
     }
     serveStatic(req, res)
@@ -371,15 +397,54 @@ async function prerender() {
         { name: 'prefers-reduced-motion', value: 'reduce' },
       ])
 
+      // `domcontentloaded`, not `networkidle0`. The prerender captures HTML, and
+      // the DOM is complete once React has rendered — waiting for every
+      // third-party image to finish is how a healthy page fails a build on a
+      // loaded machine. `/portfolio/designs` (four Supabase covers) measured
+      // 31.2s to idle here against a 30s limit, and timed out twice in a row
+      // while rendering perfectly. Content readiness is checked explicitly below.
       await page.goto(`http://localhost:${port}${route}`, {
-        waitUntil: 'networkidle0',
+        waitUntil: 'domcontentloaded',
       })
 
-      // Fonts decide where text lands; capture before they swap and the HTML is
-      // correct but the layout measurements a screenshot would take are not.
-      await page.evaluate(() => document.fonts.ready)
+      // Fonts decide where text lands in a screenshot. They never change the
+      // HTML, so a slow font CDN gets five seconds and no more.
+      await page.evaluate(() =>
+        Promise.race([
+          document.fonts.ready,
+          new Promise((resolve) => setTimeout(resolve, 5000)),
+        ])
+      )
 
-      // One short settle for the final React commit after the fonts resolve.
+      // The route chunk mounts after the entry bundle, and a data page shows a
+      // loading indicator first. Wait until one of the two is on screen before
+      // judging anything: an empty body is "not mounted yet", not "broken".
+      await page.waitForFunction(
+        () =>
+          document.querySelector('h1') ||
+          document.querySelector('.animate-pulse, .animate-spin'),
+        { timeout: 20000, polling: 100 }
+      )
+
+      // A page whose content comes from the dashboard (portfolio, pricing)
+      // renders a skeleton while its read is in flight. If the capture happens
+      // before the data lands, the HTML ships as an empty collection page and
+      // still passes the <h1> check — that is how `/portfolio/websites` once
+      // shipped with six grey boxes, no item list and no structured data, in a
+      // build that reported 41/41. Wait for the indicator to clear; a route that
+      // never clears is a failed route, not a cosmetic one.
+      await page
+        .waitForFunction(
+          () => document.querySelectorAll('.animate-pulse, .animate-spin').length === 0,
+          { timeout: 20000, polling: 100 }
+        )
+        .catch(() => {
+          throw new Error(
+            'loading indicator still on screen after 20s — the data read never landed'
+          )
+        })
+
+      // One short settle for the final React commit after the data lands.
       await page.evaluate(() => new Promise((r) => setTimeout(r, 250)))
 
       // Every page on this site has an <h1>. No heading means the app crashed

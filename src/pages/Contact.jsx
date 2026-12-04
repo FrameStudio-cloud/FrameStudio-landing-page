@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { Mail, MessageCircle, MapPin, Send, ArrowRight, X } from 'lucide-react'
 import { usePricingIndex, priceOf } from '../lib/pricing'
+import PageMeta from '../components/PageMeta'
 
 const STEPS = [
   { id: 'plan', label: 'Choose Plan' },
@@ -116,9 +117,11 @@ export default function Contact() {
 
   return (
     <>
-      <title>Contact — FrameStudio | Get in Touch</title>
-      <meta name="description" content="Get in touch with FrameStudio. Nairobi-based digital agency building websites, WhatsApp bots, and dashboards. Start your project with our guided enquiry wizard." />
-      <link rel="canonical" href="https://www.framestudio.co.ke/contact" />
+      <PageMeta
+        title="Contact — FrameStudio | Get in Touch"
+        description="Get in touch with FrameStudio, a Nairobi studio building websites, WhatsApp bots and dashboards for Kenyan businesses. Start a project in a few questions."
+        path="/contact"
+      />
       <script type="application/ld+json">
         {JSON.stringify({
           '@context': 'https://schema.org',

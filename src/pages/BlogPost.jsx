@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, useMemo } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, ArrowUpRight, Clock } from 'lucide-react'
 import { useBlogPosts, formatBlogDate, readingTime, kicker } from '../lib/blog'
+import PageMeta from '../components/PageMeta'
+import { DEFAULT_OG_IMAGE, pageTitle } from '../lib/meta'
 
 export default function BlogPost() {
   const { slug } = useParams()
@@ -71,20 +73,23 @@ export default function BlogPost() {
 
   return (
     <>
-        <title>{`${post.title} | The FrameStudio Journal`}</title>
-        <meta name="description" content={post.excerpt} />
-        <meta property="article:published_time" content={post.date} />
-        <meta property="article:author" content={post.author} />
-        {post.tags.map((tag) => (
-          <meta key={tag} property="article:tag" content={tag} />
-        ))}
-        <link rel="canonical" href={`https://www.framestudio.co.ke/blog/${post.slug}`} />
+      <PageMeta
+        title={pageTitle(post.title, 'The FrameStudio Journal')}
+        description={post.excerpt}
+        path={`/blog/${post.slug}`}
+        type="article"
+        article={{ publishedTime: post.date, author: post.author, tags: post.tags }}
+      />
         <script type="application/ld+json">
           {JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'BlogPosting',
             headline: post.title,
             description: post.excerpt,
+            // The journal publishes words, not photographs: there is no cover
+            // image column, so the studio card is the only honest image to
+            // declare. A per-post card is the next step.
+            image: DEFAULT_OG_IMAGE,
             datePublished: post.date,
             dateModified: post.date,
             author: { '@type': 'Person', name: post.author },

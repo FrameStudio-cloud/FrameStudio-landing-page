@@ -1,6 +1,8 @@
 import { useParams, Link } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react'
 import { useDesigns } from '../lib/projects'
+import PageMeta from '../components/PageMeta'
+import { absoluteUrl, pageTitle } from '../lib/meta'
 
 /**
  * One piece from the design shelf — /portfolio/designs/<slug>.
@@ -68,9 +70,13 @@ export default function DesignDetail() {
 
   return (
     <>
-      <title>{`${design.title} — Design | FrameStudio`}</title>
-      <meta name="description" content={design.excerpt} />
-      <link rel="canonical" href={`https://www.framestudio.co.ke/portfolio/designs/${design.slug}`} />
+      <PageMeta
+        title={pageTitle(`${design.title} — Design`)}
+        description={design.excerpt}
+        path={`/portfolio/designs/${design.slug}`}
+        image={absoluteUrl(design.cover)}
+        imageAlt={`${design.title} — design by FrameStudio`}
+      />
       <script type="application/ld+json">
         {JSON.stringify({
           '@context': 'https://schema.org',
@@ -78,9 +84,10 @@ export default function DesignDetail() {
           name: design.title,
           description: design.excerpt,
           url: `https://www.framestudio.co.ke/portfolio/designs/${design.slug}`,
+          ...(design.cover ? { image: absoluteUrl(design.cover) } : {}),
           ...(design.date ? { dateCreated: design.date } : {}),
           ...(design.liveUrl ? { sameAs: design.liveUrl } : {}),
-          genre: design.category,
+          genre: design.type,
           creator: {
             '@type': 'Organization',
             name: 'FrameStudio',
@@ -92,9 +99,9 @@ export default function DesignDetail() {
       <div className="bg-paper">
         <div className="max-w-[1200px] mx-auto px-6 md:px-10 pt-28 md:pt-36 pb-16">
           <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.16em] text-ink/40">
-            <Link to="/portfolio" className="inline-flex items-center gap-1.5 hover:text-ink transition-colors">
+            <Link to="/portfolio/designs" className="inline-flex items-center gap-1.5 hover:text-ink transition-colors">
               <ArrowLeft size={11} />
-              The work
+              All designs
             </Link>
             <Link to="/" className="inline-flex items-center gap-1.5 hover:text-ink transition-colors">
               FrameStudio

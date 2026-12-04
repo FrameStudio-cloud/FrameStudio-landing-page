@@ -10,6 +10,7 @@ import CapabilityIndex from '../components/services/CapabilityIndex'
 import BrandWall from '../components/services/BrandWall'
 import HeroDeck from '../components/services/HeroDeck'
 import ServiceBento from '../components/services/ServiceBento'
+import PageMeta from '../components/PageMeta'
 import { DottedGrid, FloatChip } from '../components/services/objects'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -111,12 +112,11 @@ export default function Services() {
 
   return (
     <div ref={rootRef}>
-      <title>Digital services for Kenyan businesses | FrameStudio</title>
-      <meta
-        name="description"
-        content="One studio for the whole build: websites, WhatsApp bots, M-Pesa and card payments, SEO and dashboards. Fixed quote in writing, handed over in your name."
+      <PageMeta
+        title="Digital services for Kenyan businesses | FrameStudio"
+        description="One studio for the whole build: websites, WhatsApp bots, M-Pesa and card payments, SEO and dashboards. Fixed quote in writing, handed over in your name."
+        path="/services"
       />
-      <link rel="canonical" href="https://www.framestudio.co.ke/services" />
       <script type="application/ld+json">{JSON.stringify(servicesSchema)}</script>
 
       {/* Hero ------------------------------------------------------------------ */}
@@ -127,9 +127,9 @@ export default function Services() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
             <div ref={heroRef} className="lg:col-span-7">
               <h1 className="font-display text-[2.6rem] md:text-6xl lg:text-[4.2rem] font-semibold text-paper tracking-[-0.03em] leading-[0.98] text-balance">
-                Pick the problem.
+                Services that start{' '}
                 <br />
-                We&rsquo;ll build the <span className="accent-italic text-accent">fix</span>.
+                with the <span className="accent-italic text-accent">problem</span>.
               </h1>
               <p className="text-paper/55 text-lg max-w-xl mt-6 leading-relaxed">
                 Websites, WhatsApp bots, dashboards, payments, search and AI — one studio for

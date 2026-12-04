@@ -1,4 +1,5 @@
 import PolicyLayout from './PolicyLayout'
+import PageMeta from '../components/PageMeta'
 
 const sections = [
   {
@@ -78,9 +79,11 @@ const sections = [
 export default function Terms() {
   return (
     <>
-        <title>Terms of Service — FrameStudio</title>
-        <meta name="description" content="FrameStudio's Terms of Service governing website design, WhatsApp bot development, dashboard projects, payments, and delivery for Kenyan businesses." />
-        <link rel="canonical" href="https://www.framestudio.co.ke/terms" />
+        <PageMeta
+          title="Terms of Service — FrameStudio"
+          description="FrameStudio's Terms of Service governing website design, WhatsApp bot development, dashboard projects, payments, and delivery for Kenyan businesses."
+          path="/terms"
+        />
       <PolicyLayout title="Terms of Service">
       {sections.map((s, i) => (
         <div key={i}>

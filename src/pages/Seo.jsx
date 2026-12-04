@@ -8,6 +8,7 @@ import ReaderPanels from '../components/seo/ReaderPanels'
 import VisibilityPanel from '../components/seo/VisibilityPanel'
 import SalesPanel from '../components/seo/SalesPanel'
 import EngagementPanel from '../components/seo/EngagementPanel'
+import PageMeta from '../components/PageMeta'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -65,12 +66,11 @@ export default function Seo() {
 
   return (
     <div ref={rootRef}>
-      <title>SEO — found on Google, named by AI | FrameStudio</title>
-      <meta
-        name="description"
-        content="SEO for Kenyan businesses: titles, structured data, Google Business Profile and pages AI assistants can actually read. Audit first, then a fixed quote in writing."
+      <PageMeta
+        title="SEO — found on Google, named by AI | FrameStudio"
+        description="SEO for Kenyan businesses: titles, structured data, Google Business Profile, and pages AI assistants can read. Audit first, then a fixed quote."
+        path="/seo"
       />
-      <link rel="canonical" href="https://www.framestudio.co.ke/seo" />
       <script type="application/ld+json">{JSON.stringify(seoSchema)}</script>
 
       {/* Hero ------------------------------------------------------------------ */}
@@ -82,9 +82,9 @@ export default function Seo() {
           <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-14">
             <div ref={heroRef} className="lg:col-span-5">
               <h1 className="font-display text-[2.6rem] font-semibold leading-[0.98] tracking-[-0.03em] text-paper text-balance md:text-[3.4rem] lg:text-[3.5rem]">
-                Found on Google.
+                SEO that gets you found on Google,{' '}
                 <br />
-                <span className="accent-italic text-accent">Named</span> by ChatGPT.
+                and <span className="accent-italic text-accent">named</span> by ChatGPT.
               </h1>
 
               <p className="mt-6 max-w-lg text-lg leading-relaxed text-paper/55">
