@@ -109,7 +109,7 @@ export default function KeelDownload() {
             <div className="relative aspect-[16/10] rounded-3xl overflow-hidden border border-paper/10">
               <div className="absolute inset-0 bg-gradient-to-br from-paper/[0.06] to-transparent" />
               <img
-                src="/keel thumbnail.png"
+                src="/keel-thumbnail.png"
                 alt="Keel App"
                 loading="lazy"
                 decoding="async"

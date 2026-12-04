@@ -6,7 +6,8 @@
   },
   "trailingSlash": false,
   "redirects": [
-    { "source": "/developer", "destination": "/developers", "permanent": true }
+    { "source": "/developer", "destination": "/developers", "permanent": true },
+    { "source": "/keel thumbnail.png", "destination": "/keel-thumbnail.png", "permanent": true }
   ],
   "rewrites": [
     { "source": "/invoice", "destination": "/index.html" },

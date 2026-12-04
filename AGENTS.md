@@ -784,7 +784,7 @@ react 19, react-dom 19, react-router-dom 7, gsap 3, lucide-react, motion (Framer
 - `ProjectDetail.jsx` shows: hero + live-site button, Screens section, "The system" (palette + typography + stack), "The story" blocks, next-project nav
 - Seeded project: `keel` (Dashboards)
 - `prerender.js` now pulls project slugs too — `/portfolio/<slug>` is prerendered and added to `sitemap.xml`
-- Keel thumbnail at `/keel thumbnail.png`; Keel live at `https://keel.framestudio.co.ke`
+- Keel thumbnail at `/keel-thumbnail.png`; Keel live at `https://keel.framestudio.co.ke`
 
 ### Blog Page (`src/pages/Blog.jsx`)
 - Added featured post block: **"We Built Keel — A Multi-Tenant Dashboard for Kenyan Shop Owners"**
@@ -823,7 +823,7 @@ react 19, react-dom 19, react-router-dom 7, gsap 3, lucide-react, motion (Framer
 - New component added to Portfolio page between project grid and CTA
 - Dark section matching site's black-bg style, GSAP scroll-triggered animation
 - Left column: "Take Keel Offline" headline, subtitle, 4 feature bullets (native, offline, faster, auto-updates), download buttons (`.exe` + `.msi`), version tag
-- Right column: app screenshot from `public/keel thumbnail.png`
+- Right column: app screenshot from `public/keel-thumbnail.png`
 - Installers served from `public/downloads/` — direct links, no GitHub
 
 ### Release Infrastructure (`public/releases/`)

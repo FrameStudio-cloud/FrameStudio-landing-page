@@ -57,7 +57,9 @@ export function absoluteUrl(pathOrUrl) {
   const absolute = /^https?:\/\//i.test(value)
     ? value
     : `${SITE}${value.startsWith('/') ? '' : '/'}${value}`
-  // `public/keel thumbnail.png` is a real filename with a space in it. A space
-  // in an og:image is an invalid URL and crawlers drop the card.
+  // Absolute paths are encoded too: `public/keel thumbnail.png` was once a real
+  // filename with a space in it, and a space in an og:image is an invalid URL
+  // that crawlers drop the card for. Filenames are hyphenated now, but the
+  // encoding stays so the next one cannot reintroduce the bug.
   return encodeURI(absolute)
 }
