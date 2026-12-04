@@ -21,9 +21,10 @@ export async function streamChat({ base = '', message, sessionId, history, signa
   if (!response.ok) {
     let payload = {};
     try {
-      payload = await response.json();
+      const parsed = await response.json();
+      if (parsed && typeof parsed === 'object') payload = parsed;
     } catch {
-      payload = {};
+      // A non-JSON error body is not worth failing over.
     }
     const error = new Error(payload.error || 'The assistant could not answer that.');
     error.code = payload.code || 'http_error';

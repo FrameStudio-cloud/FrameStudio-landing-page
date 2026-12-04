@@ -113,9 +113,10 @@ export default async function handler(req, res) {
     const raw = await upstream.text().catch(() => '');
     let payload = {};
     try {
-      payload = JSON.parse(raw);
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') payload = parsed;
     } catch {
-      payload = {};
+      // An error body that is not JSON still gets a sane message.
     }
     return res.status(upstream.status).json({
       error: payload.error || 'The assistant could not answer that.',

@@ -13,6 +13,18 @@ const prefersReduced = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /**
+ * The face for the current state. Derived in render, not copied into state: the
+ * two transient faces are the only thing that needs remembering, and they only
+ * need remembering until they have timed out once.
+ */
+function faceFor(status, typing, expiredStatus) {
+  if (status === 'thinking') return 'thinking'
+  const transient = status === 'sent' ? 'happy' : status === 'error' ? 'sorry' : null
+  if (transient && expiredStatus !== status) return transient
+  return typing ? 'listening' : 'idle'
+}
+
+/**
  * One mascot, two homes.
  *
  * The same <Mascot> instance is painted by a single fixed wrapper. Closed, it
@@ -21,14 +33,19 @@ const prefersReduced = () =>
  * node is never re-created, the eyes keep tracking mid-flight and the face never
  * resets.
  *
- * The panel is mounted above the page (z-30, under the nav) and the mascot rides
- * at z-35 so it can cross the panel's edge while in transit.
+ * The panel is mounted above the page — on a phone it is a full-screen sheet
+ * (z-55, over the nav, which is what a chat screen does), from `sm` up it is a
+ * corner card under the nav (z-30). The mascot rides above both so it can cross
+ * the panel's edge while in transit.
  */
 export default function ChatWidget() {
   const [open, setOpen] = useState(false)
-  const [mood, setMood] = useState('idle')
   const [typing, setTyping] = useState(false)
   const [nudge, setNudge] = useState(false)
+  // Which transient face has already had its two seconds. Holding the status
+  // rather than a boolean means a re-render for any other reason (typing, a
+  // resize) cannot bring the old face back.
+  const [expiredStatus, setExpiredStatus] = useState(null)
 
   const wrapRef = useRef(null)
   const slotRef = useRef(null)
@@ -37,13 +54,18 @@ export default function ChatWidget() {
 
   const chat = useChat()
 
-  const launcherXY = useCallback(
-    () => ({
-      x: window.innerWidth - EDGE - LAUNCHER,
-      y: window.innerHeight - EDGE - LAUNCHER,
-    }),
-    []
-  )
+  // Visual viewport, not `innerHeight`: on a phone the two disagree by the
+  // height of the browser's own bottom bar, which is how a launcher ends up
+  // half-hidden behind it.
+  const launcherXY = useCallback(() => {
+    const vv = typeof window !== 'undefined' ? window.visualViewport : null
+    const vw = vv ? vv.width + vv.offsetLeft : window.innerWidth
+    const vh = vv ? vv.height + vv.offsetTop : window.innerHeight
+    return {
+      x: vw - EDGE - LAUNCHER,
+      y: vh - EDGE - LAUNCHER,
+    }
+  }, [])
 
   // Place before paint so the launcher never flashes at the top-left corner.
   useLayoutEffect(() => {
@@ -115,32 +137,27 @@ export default function ChatWidget() {
     }
   }, [open, launcherXY])
 
-  // Status → face. The timed decays are here, not in the package, because the
-  // React prop is controlled and must not revert on its own.
+  // Status → face. The mood itself is derived during render; this effect only
+  // schedules the decay of the two transient faces, and a timer callback is not
+  // a synchronous setState (which is what makes React render twice for a value
+  // it could have worked out already).
   useEffect(() => {
-    let timer
-    if (chat.status === 'thinking') {
-      setMood('thinking')
-    } else if (chat.status === 'sent') {
-      setMood('happy')
-      timer = window.setTimeout(() => setMood('idle'), 2200)
-    } else if (chat.status === 'error') {
-      setMood('sorry')
-      timer = window.setTimeout(() => setMood('idle'), 2600)
-    } else if (typing) {
-      setMood('listening')
-    } else {
-      setMood('idle')
-    }
+    if (chat.status !== 'sent' && chat.status !== 'error') return undefined
+    const status = chat.status
+    const timer = window.setTimeout(
+      () => setExpiredStatus(status),
+      status === 'sent' ? 2200 : 2600
+    )
     return () => window.clearTimeout(timer)
-  }, [chat.status, typing])
+  }, [chat.status])
+
+  const mood = faceFor(chat.status, typing, expiredStatus)
 
   // One gentle prompt per session, never on top of a page the visitor is reading.
+  // `openChat` already clears the nudge when the panel opens, so this effect has
+  // nothing to do in that case.
   useEffect(() => {
-    if (open) {
-      setNudge(false)
-      return undefined
-    }
+    if (open) return undefined
     if (sessionStorage.getItem('fs-chat-seen') === '1') return undefined
     const timer = window.setTimeout(() => setNudge(true), 6500)
     return () => window.clearTimeout(timer)
@@ -224,7 +241,7 @@ export default function ChatWidget() {
 
       <div
         ref={wrapRef}
-        className={`fixed left-0 top-0 z-[35] ${open ? 'pointer-events-none' : ''}`}
+        className={`fixed left-0 top-0 z-[56] sm:z-[35] ${open ? 'pointer-events-none' : ''}`}
         style={{
           width: LAUNCHER,
           transformOrigin: 'top left',

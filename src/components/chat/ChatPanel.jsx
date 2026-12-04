@@ -46,16 +46,22 @@ export default function ChatPanel({
 
   // The on-screen keyboard shrinks the *visual* viewport, not the layout one, so
   // a `bottom-0` sheet of a fixed height gets panned up whole — header, close
-  // button and all — the moment the input takes focus. Pin the sheet to the
-  // visual viewport instead: the keyboard eats the message list and the input
-  // stays exactly where it was.
-  useEffect(() => {
+  // button and all — the moment the input takes focus. Drive the sheet from the
+  // visual viewport instead, and take its height *and its floor* from it: the
+  // bottom edge has to sit on the bottom of what the visitor can see, or a
+  // shorter sheet leaves a strip of page under the input. With the keyboard up
+  // the visible height shrinks, so the sheet takes the room that is left and the
+  // keyboard eats the message list.
+  //
+  // A layout effect, not an effect: ChatWidget measures the header slot to fly
+  // the mascot to it, layout effects run child first, and the slot has to be
+  // measured where the sheet *ends up* — otherwise the face lands 15% too low.
+  useLayoutEffect(() => {
     const panel = panelRef.current
     const vv = typeof window === 'undefined' ? null : window.visualViewport
     if (!panel || !vv) return undefined
 
     const wide = window.matchMedia('(min-width: 640px)')
-    let full = 0
 
     const apply = () => {
       if (wide.matches) {
@@ -64,33 +70,20 @@ export default function ChatPanel({
         panel.style.height = ''
         return
       }
-      // Remember the tallest viewport seen without a keyboard: 85% of that is
-      // the normal sheet. With the keyboard open the visible height is smaller
-      // than that, so the sheet simply takes the room it has left.
-      full = Math.max(full, vv.height)
       panel.style.top = `${Math.round(vv.offsetTop)}px`
       panel.style.bottom = 'auto'
-      panel.style.height = `${Math.round(Math.min(vv.height, full * 0.85))}px`
+      panel.style.height = `${Math.round(vv.height)}px`
       requestAnimationFrame(() => scrollToBottom(scrollRef.current))
-    }
-
-    // A rotation can make the viewport taller, so the baseline has to be re-read
-    // or the sheet would stay at the old, shorter height.
-    const reset = () => {
-      full = 0
-      apply()
     }
 
     apply()
     vv.addEventListener('resize', apply)
     vv.addEventListener('scroll', apply)
     wide.addEventListener('change', apply)
-    window.addEventListener('orientationchange', reset)
     return () => {
       vv.removeEventListener('resize', apply)
       vv.removeEventListener('scroll', apply)
       wide.removeEventListener('change', apply)
-      window.removeEventListener('orientationchange', reset)
     }
   }, [panelRef])
 
@@ -109,6 +102,9 @@ export default function ChatPanel({
 
   const submit = (event) => {
     event.preventDefault()
+    // A turn in flight swallows `send`; clearing the field anyway would eat
+    // what the visitor typed while the assistant was still answering.
+    if (status === 'thinking') return
     const text = value.trim()
     if (!text) return
     onSend(text)
@@ -124,7 +120,7 @@ export default function ChatPanel({
       role="dialog"
       aria-label="Chat with FrameStudio"
       tabIndex={-1}
-      className="fixed inset-x-0 bottom-0 z-30 flex h-[85dvh] flex-col overflow-hidden rounded-t-[20px] border border-ink/10 bg-paper shadow-[0_24px_70px_rgba(11,11,11,0.28)] sm:inset-x-auto sm:right-5 sm:bottom-5 sm:h-[min(560px,calc(100dvh-40px))] sm:w-[384px] sm:rounded-[20px]"
+      className="fixed inset-x-0 bottom-0 z-[55] flex h-dvh flex-col overflow-hidden rounded-t-[20px] border border-ink/10 bg-paper shadow-[0_24px_70px_rgba(11,11,11,0.28)] sm:inset-x-auto sm:right-5 sm:bottom-5 sm:z-30 sm:h-[min(560px,calc(100dvh-40px))] sm:w-[384px] sm:rounded-[20px]"
     >
       <header className="flex items-center gap-3 border-b border-ink/10 px-3 py-2.5">
         {/* Where the mascot lands. Empty on purpose — it is painted by a sibling
@@ -155,7 +151,7 @@ export default function ChatPanel({
         role="log"
         aria-live="polite"
         aria-relevant="additions"
-        className="flex-1 space-y-3 overflow-y-auto px-3.5 py-4"
+        className="flex-1 space-y-3 overflow-y-auto overscroll-contain px-3.5 py-4"
       >
         {messages.map((message) => (
           <ChatMessage key={message.id} from={message.from} text={message.text} />

@@ -52,7 +52,6 @@ export default function useChat() {
     abortRef.current = controller
 
     let lead = false
-    let answered = ''
 
     try {
       await streamChat({
@@ -65,7 +64,6 @@ export default function useChat() {
           if (event === 'meta' && data.sessionId) {
             sessionRef.current = data.sessionId
           } else if (event === 'delta' && data.text) {
-            answered = data.text
             setMessages((list) =>
               list.map((message) =>
                 message.id === botId ? { ...message, text: data.text } : message
@@ -74,7 +72,6 @@ export default function useChat() {
           } else if (event === 'event') {
             if (data.kind === 'lead') lead = true
           } else if (event === 'done' && data.answer) {
-            answered = data.answer
             setMessages((list) =>
               list.map((message) =>
                 message.id === botId ? { ...message, text: data.answer } : message
@@ -94,9 +91,10 @@ export default function useChat() {
       if (err?.name === 'AbortError') return
 
       // The gateway's error text is written for the visitor, so show it rather
-      // than a generic apology.
+      // than a generic apology. A raw `fetch` failure is not — "Failed to fetch"
+      // is jargon, and it is what a flaky mobile connection produces most often.
       const text =
-        err?.message && err.message.length < 160
+        err?.status && err.message && err.message.length < 160
           ? err.message
           : "That didn't go through. Try again, or message us on WhatsApp."
       setMessages((list) =>
