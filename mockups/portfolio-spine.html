@@ -1,0 +1,906 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Portfolio spine — study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600&family=Instrument+Serif:ital@1&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+<link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --ink: #0B0B0B;
+    --ink-soft: #52524B;
+    --ink-faint: #8A8A80;
+    --paper: #FBF8F0;
+    --cream: #F3EDDF;
+    --accent: #FF5A36;
+    --accent-deep: #E8471F;
+    --line: rgba(11, 11, 11, .12);
+    --line-strong: rgba(11, 11, 11, .26);
+    --num-col: 104px;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'General Sans', system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, p, figure { margin: 0; }
+  img { display: block; max-width: 100%; }
+  button { font: inherit; color: inherit; }
+
+  .mono {
+    font-family: 'Space Mono', ui-monospace, monospace;
+    font-size: 10px;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+  }
+  .display {
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-weight: 600;
+    letter-spacing: -.03em;
+    line-height: 1.02;
+  }
+  .serif { font-family: 'Instrument Serif', serif; font-style: italic; font-weight: 400; }
+
+  /* ── study chrome ───────────────────────────────────────────── */
+  .bar {
+    position: sticky; top: 0; z-index: 40;
+    background: var(--ink); color: var(--paper);
+    border-bottom: 1px solid rgba(251,248,240,.12);
+  }
+  .bar__in {
+    max-width: 1400px; margin: 0 auto;
+    padding: 10px 24px;
+    display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+  }
+  .bar__id { display: flex; align-items: baseline; gap: 10px; margin-right: auto; }
+  .bar__id b { font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; }
+  .bar__id span { font-family: 'Space Mono', monospace; font-size: 9px; letter-spacing: .16em; text-transform: uppercase; color: rgba(251,248,240,.42); }
+  .seg { display: inline-flex; padding: 3px; gap: 2px; border: 1px solid rgba(251,248,240,.18); border-radius: 99px; }
+  .seg button {
+    border: 0; background: none; cursor: pointer;
+    padding: 6px 12px; border-radius: 99px;
+    font-family: 'Space Mono', monospace; font-size: 9.5px;
+    letter-spacing: .14em; text-transform: uppercase;
+    color: rgba(251,248,240,.55); transition: background .2s, color .2s;
+  }
+  .seg button:hover { color: var(--paper); }
+  .seg button[aria-pressed="true"] { background: var(--paper); color: var(--ink); }
+  .seg--accent button[aria-pressed="true"] { background: var(--accent); color: var(--ink); }
+
+  /* ── page shell ─────────────────────────────────────────────── */
+  .wrap { max-width: 1400px; margin: 0 auto; padding: 0 24px 120px; }
+  .view { display: none; }
+  body[data-view="designs"] #view-designs,
+  body[data-view="hub"] #view-hub { display: block; }
+
+  .study-head { padding: 56px 0 8px; max-width: 760px; }
+  .kicker { display: inline-flex; align-items: center; gap: 9px; color: var(--accent); }
+  .kicker i { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); display: block; }
+  .study-head h1 { font-size: clamp(2rem, 4.6vw, 3.4rem); margin-top: 18px; text-wrap: balance; }
+  .study-head h1 em { color: var(--ink); }
+  .study-head p { margin-top: 16px; color: var(--ink-soft); max-width: 62ch; }
+
+  .note {
+    margin-top: 28px; padding: 18px 20px;
+    border: 1px dashed var(--line-strong);
+    border-radius: 14px; background: rgba(243,237,223,.5);
+    max-width: 760px;
+  }
+  .note__label { color: var(--accent); }
+  .note p { margin-top: 8px; font-size: 14px; color: var(--ink-soft); max-width: 66ch; }
+  .note p strong { color: var(--ink); font-weight: 600; }
+
+  /* ── the spine ──────────────────────────────────────────────── */
+  .spine { position: relative; margin-top: 64px; }
+  .spine__line, .spine__fill {
+    position: absolute; top: 0; bottom: 26px;
+    left: calc(var(--num-col) - 1px);
+    width: 2px; border-radius: 2px;
+  }
+  .spine__line { background: var(--line); }
+  .spine__fill {
+    background: var(--accent);
+    transform-origin: top center;
+    transform: scaleY(0);
+    width: 2px;
+    transition: transform .12s linear;
+  }
+
+  .node {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--num-col) minmax(0, 1fr);
+    gap: 0 40px;
+    padding: 44px 0;
+  }
+  .node + .node { border-top: 1px solid rgba(11,11,11,.07); }
+  .node__dot {
+    position: absolute; top: 52px;
+    left: calc(var(--num-col) - 6px);
+    width: 12px; height: 12px; border-radius: 50%;
+    background: var(--paper);
+    border: 2px solid var(--line-strong);
+  }
+  .node--new .node__dot { border-color: var(--accent); background: var(--accent); }
+  .node--empty .node__dot { border-style: dashed; }
+
+  .node__num {
+    font-family: 'Bricolage Grotesque', sans-serif; font-weight: 600;
+    font-size: 46px; line-height: 1; letter-spacing: -.04em;
+    font-variant-numeric: tabular-nums; padding-top: 30px;
+  }
+  .node--empty { padding: 22px 0; }
+  .node--empty .node__num { color: rgba(11,11,11,.18); }
+  .node--empty .node__name { color: var(--ink-faint); }
+  .node--empty .node__note { font-size: 13.5px; margin-top: 6px; }
+  .node__num small {
+    display: block; margin-top: 8px;
+    font-family: 'Space Mono', monospace; font-size: 9px;
+    letter-spacing: .16em; text-transform: uppercase;
+    color: var(--ink-faint); font-weight: 400;
+  }
+
+  .node__head { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+  .node__name {
+    font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 700;
+    letter-spacing: .22em; text-transform: uppercase;
+  }
+  .delta {
+    font-family: 'Space Mono', monospace; font-size: 9px;
+    letter-spacing: .12em; text-transform: uppercase;
+    color: var(--accent-deep);
+    border: 1px solid rgba(255,90,54,.4);
+    border-radius: 99px; padding: 3px 8px;
+  }
+  .node__note {
+    margin-top: 10px; font-size: 15px; color: var(--ink-soft);
+    max-width: 56ch;
+  }
+  .node--empty .node__note { color: var(--ink-faint); }
+
+  /* ── rail ───────────────────────────────────────────────────── */
+  .rail-wrap { margin-top: 22px; }
+  .rail {
+    display: flex; gap: 16px;
+    overflow-x: auto; scroll-snap-type: x mandatory;
+    scrollbar-width: none; -ms-overflow-style: none;
+    padding: 4px 0 6px;
+    margin-inline: -24px; padding-inline: 24px;
+    scroll-behavior: smooth;
+  }
+  .rail::-webkit-scrollbar { display: none; }
+  .rail__foot {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; margin-top: 10px;
+  }
+  .rail__pos {
+    font-family: 'Space Mono', monospace; font-size: 9px;
+    letter-spacing: .16em; text-transform: uppercase; color: var(--ink-faint);
+  }
+  .rail__arrows { display: flex; gap: 6px; }
+  .rail__arrows button {
+    width: 30px; height: 30px; border-radius: 50%;
+    border: 1px solid var(--line-strong); background: transparent;
+    cursor: pointer; display: grid; place-items: center;
+    transition: border-color .2s, background .2s, color .2s;
+  }
+  .rail__arrows button:hover:not(:disabled) { border-color: var(--ink); }
+  .rail__arrows button:disabled { opacity: .28; cursor: default; }
+  .rail__track {
+    position: relative; height: 1px; margin-top: 10px;
+    background: var(--line);
+  }
+  .rail__track i {
+    position: absolute; left: 0; top: -1px; height: 3px;
+    background: var(--ink); border-radius: 2px; width: 30%;
+    transition: width .14s linear;
+  }
+
+  .card {
+    flex: 0 0 clamp(300px, 45%, 620px);
+    scroll-snap-align: start;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 18px; overflow: hidden;
+    transition: border-color .3s, transform .3s;
+  }
+  .card:hover { border-color: var(--line-strong); }
+  .card__media {
+    position: relative; aspect-ratio: 16 / 10;
+    background: var(--cream); overflow: hidden;
+  }
+  .card__media img {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%; object-fit: cover; object-position: top center;
+    transition: transform .7s ease;
+  }
+  .card:hover .card__media img { transform: scale(1.03); }
+  .card--contain .card__media img { object-fit: contain; background: var(--cream); }
+  .chip-mock {
+    position: absolute; top: 10px; left: 10px;
+    font-family: 'Space Mono', monospace; font-size: 8px;
+    letter-spacing: .16em; text-transform: uppercase;
+    background: var(--paper); color: var(--accent-deep);
+    border: 1px solid rgba(255,90,54,.45);
+    padding: 3px 7px; border-radius: 99px;
+  }
+  .card__meta { padding: 14px 16px 16px; }
+  .card__title {
+    font-family: 'Bricolage Grotesque', sans-serif; font-weight: 600;
+    font-size: 16px; letter-spacing: -.02em; line-height: 1.2;
+  }
+  .card__sub {
+    display: flex; align-items: center; gap: 8px;
+    margin-top: 7px;
+    font-family: 'Space Mono', monospace; font-size: 9px;
+    letter-spacing: .14em; text-transform: uppercase; color: var(--ink-faint);
+  }
+  .card__sub span + span::before { content: '·'; margin-right: 8px; color: var(--line-strong); }
+  .card__live { color: var(--accent-deep); }
+
+  /* ── feature (chapter one) ──────────────────────────────────── */
+  .feature {
+    margin-top: 22px; display: grid; gap: 0;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    background: #fff; border: 1px solid var(--line);
+    border-radius: 20px; overflow: hidden;
+  }
+  .feature__text { padding: 26px 28px; display: flex; flex-direction: column; justify-content: space-between; gap: 22px; }
+  .feature__text h3 { font-size: clamp(1.4rem, 2.2vw, 1.9rem); margin-top: 12px; }
+  .feature__text p { color: var(--ink-soft); font-size: 14.5px; margin-top: 10px; max-width: 40ch; }
+  .feature__link {
+    font-family: 'Space Mono', monospace; font-size: 9px; letter-spacing: .16em;
+    text-transform: uppercase; color: var(--ink); text-decoration: none;
+    display: inline-flex; align-items: center; gap: 8px;
+    border-bottom: 1px solid var(--line-strong); padding-bottom: 4px; width: fit-content;
+  }
+  .feature__media { position: relative; background: var(--cream); border-left: 1px solid var(--line); max-height: 470px; min-height: 360px; }
+  .feature__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top left; }
+
+  /* ── drawn specimens ────────────────────────────────────────── */
+  .spec {
+    height: 100%; padding: 16px;
+    display: flex; flex-direction: column; justify-content: center; gap: 10px;
+    background: var(--cream);
+  }
+  .spec__hero { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 8px 4px; }
+  .ln { height: 6px; border-radius: 3px; background: rgba(11,11,11,.16); }
+  .ln.d { background: rgba(11,11,11,.34); }
+  .ln.a { background: var(--accent); }
+  .pill { height: 18px; border-radius: 99px; background: var(--ink); }
+  .pill.a { background: var(--accent); }
+  .row { display: flex; align-items: center; gap: 8px; }
+  .col { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 0; }
+  .dot { width: 9px; height: 9px; border-radius: 2px; background: var(--ink); flex: 0 0 auto; }
+
+  .snav { background: var(--paper); border: 1px solid var(--line); border-radius: 9px; padding: 11px 13px; }
+  .sbox { background: var(--paper); border: 1px solid var(--line); border-radius: 9px; padding: 14px; }
+  .sfoot { background: var(--paper); border: 1px solid var(--line); border-radius: 9px; padding: 14px; display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 12px; }
+  .squote { font-family: 'Instrument Serif', serif; font-style: italic; font-size: 21px; line-height: 1.25; color: var(--ink); }
+  .sprice { font-family: 'Space Mono', monospace; font-size: 15px; font-weight: 700; letter-spacing: -.02em; }
+  .schat { display: flex; flex-direction: column; gap: 7px; }
+  .bubble { background: var(--paper); border: 1px solid var(--line); border-radius: 10px 10px 10px 2px; padding: 9px 11px; max-width: 82%; }
+  .bubble--me { background: var(--ink); border-color: var(--ink); border-radius: 10px 10px 2px 10px; align-self: flex-end; }
+  .bubble--me .ln { background: rgba(251,248,240,.5); }
+
+  /* ── footer of study ────────────────────────────────────────── */
+  .study-foot {
+    margin-top: 72px; padding-top: 22px; border-top: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: baseline;
+    color: var(--ink-faint); font-family: 'Space Mono', monospace;
+    font-size: 9px; letter-spacing: .14em; text-transform: uppercase;
+  }
+
+  @media (max-width: 900px) {
+    :root { --num-col: 54px; }
+    .node { padding: 34px 0; gap: 0 18px; }
+    .node__num { font-size: 26px; padding-top: 26px; }
+    .node__num small { display: none; }
+    .node__dot { top: 40px; left: calc(var(--num-col) - 5px); width: 10px; height: 10px; }
+    .feature { grid-template-columns: 1fr; }
+    .feature__media { border-left: 0; border-top: 1px solid var(--line); aspect-ratio: 16/10; }
+    .card { flex-basis: 80%; }
+    .rail { margin-inline: -24px; padding-inline: 24px; }
+    .study-head { padding-top: 36px; }
+    .wrap { padding: 0 20px 90px; }
+    .bar__in { padding: 8px 16px; gap: 12px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+    .spine__fill { transform: scaleY(1) !important; }
+    .rail { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body data-view="designs" data-growth="today">
+
+<header class="bar">
+  <div class="bar__in">
+    <div class="bar__id">
+      <b>Portfolio spine</b>
+      <span>study · mock data · not the site</span>
+    </div>
+    <div class="seg" role="group" aria-label="Which page">
+      <button type="button" data-view-btn="designs" aria-pressed="true">Designs — anatomy</button>
+      <button type="button" data-view-btn="hub" aria-pressed="false">Hub — chapters</button>
+    </div>
+    <div class="seg seg--accent" role="group" aria-label="How much work exists">
+      <button type="button" data-growth-btn="today" aria-pressed="true">Today</button>
+      <button type="button" data-growth-btn="future" aria-pressed="false">+ 6 months</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ══════════════ DESIGNS ══════════════ -->
+  <section class="view" id="view-designs">
+    <div class="study-head">
+      <p class="mono kicker"><i></i> /portfolio/designs</p>
+      <h1 class="display">The spine is the page, <em class="serif">top to bottom.</em></h1>
+      <p>Every node is a family of components in the order a page is read. The numeral is how many pieces live in that family. The row inside scrolls sideways. Nothing here depends on a date.</p>
+
+      <div class="note">
+        <p class="mono note__label">What to watch</p>
+        <p>The layout never changes as you add work — <strong>only the numerals and the empty families fill in.</strong> Switch to <strong>+ 6 months</strong> and the same page grows without a single new component. Families with no pieces ship hidden; they are dashed here so you can see where they would go.</p>
+      </div>
+    </div>
+
+    <div class="spine" id="spine-designs">
+      <div class="spine__line" aria-hidden="true"></div>
+      <div class="spine__fill" aria-hidden="true"></div>
+      <div class="spine__nodes" id="nodes-designs"></div>
+    </div>
+
+    <div class="study-foot">
+      <span>Real counts and captures from the dashboard</span>
+      <span>Future pieces are examples, marked</span>
+      <span>Dates sit on cards, never on the spine</span>
+    </div>
+  </section>
+
+  <!-- ══════════════ HUB ══════════════ -->
+  <section class="view" id="view-hub">
+    <div class="study-head">
+      <p class="mono kicker"><i></i> /portfolio</p>
+      <h1 class="display">The spine is <em class="serif">chapters we write.</em></h1>
+      <p>The hub tells the story: what we made first, what came after, what arrived next. Chapters are authored, not derived from dates — a chapter appears when there is a phase worth naming.</p>
+
+      <div class="note">
+        <p class="mono note__label">What to watch</p>
+        <p>Chapter one gets the full width because one object deserves it. Chapter two is the run of shops in a rail. <strong>Dates are on the cards, not the spine</strong> — so nothing goes stale and nothing has to be backdated. Switch to <strong>+ 6 months</strong> and a third chapter writes itself.</p>
+      </div>
+    </div>
+
+    <div class="spine" id="spine-hub">
+      <div class="spine__line" aria-hidden="true"></div>
+      <div class="spine__fill" aria-hidden="true"></div>
+      <div class="spine__nodes" id="nodes-hub"></div>
+    </div>
+
+    <div class="study-foot">
+      <span>Chapters are copy, not data</span>
+      <span>Counts are computed</span>
+      <span>+ 6 months is illustrative</span>
+    </div>
+  </section>
+
+</main>
+
+<script>
+(() => {
+  const SB = 'https://sjhwllnhuozxeplpygnc.supabase.co/storage/v1/object/public/portfolio/screenshots/';
+  const LOC = '../public/designs/';
+  const reduce = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ── drawn specimens (examples, not captures) ─────────────── */
+  const SPECS = {
+    navStudio: `
+      <div class="snav row">
+        <i class="dot"></i><i class="ln d" style="width:34px"></i>
+        <span style="flex:1"></span>
+        <i class="ln" style="width:26px"></i><i class="ln" style="width:26px"></i><i class="ln" style="width:26px"></i>
+        <i class="pill a" style="width:44px"></i>
+      </div>
+      <div class="spec__hero" style="justify-content:space-between">
+        <div class="col" style="gap:9px;flex:0">
+          <i class="ln d" style="width:84%;height:14px"></i>
+          <i class="ln d" style="width:58%;height:14px"></i>
+          <i class="ln" style="width:46%;margin-top:6px"></i>
+          <div class="row" style="margin-top:10px;gap:8px"><i class="pill a" style="width:96px"></i><i class="ln" style="width:28%"></i></div>
+        </div>
+        <div class="row" style="gap:8px;align-items:stretch">
+          <div class="sbox" style="flex:1;height:58px"></div>
+          <div class="sbox" style="flex:1;height:58px"></div>
+          <div class="sbox" style="flex:1;height:58px;border-color:var(--accent)"></div>
+        </div>
+      </div>`,
+    navShop: `
+      <div class="snav row">
+        <i class="ln d" style="width:40px"></i>
+        <span style="flex:1"></span>
+        <i class="ln" style="width:22px"></i><i class="ln" style="width:22px"></i><i class="ln" style="width:22px"></i>
+        <i class="dot" style="border-radius:50%"></i>
+      </div>
+      <div class="spec__hero" style="gap:0">
+        <div style="flex:1;border:1px solid var(--line);border-radius:10px;background:repeating-linear-gradient(135deg,#EDE5D4 0 10px,#F3EDDF 10px 20px);display:flex;flex-direction:column;justify-content:flex-end;padding:12px">
+          <i class="ln d" style="width:62%;height:10px"></i>
+          <i class="pill a" style="width:74px;margin-top:10px"></i>
+        </div>
+      </div>`,
+    navDocs: `
+      <div class="snav row" style="gap:10px">
+        <i class="ln d" style="width:26px"></i>
+        <span style="flex:1"></span>
+        <span class="mono" style="font-size:8px;letter-spacing:.14em;color:#8A8A80">CTRL K</span>
+        <i class="ln" style="width:20px"></i>
+      </div>
+      <div class="spec__hero row" style="align-items:stretch;gap:12px">
+        <div class="col" style="flex:.55;gap:8px;border-right:1px solid rgba(11,11,11,.12);padding-right:12px">
+          <i class="ln a" style="width:80%"></i><i class="ln" style="width:64%"></i><i class="ln" style="width:72%"></i><i class="ln" style="width:56%"></i><i class="ln" style="width:68%"></i>
+        </div>
+        <div class="col" style="flex:1.45;gap:8px">
+          <i class="ln d" style="width:70%;height:10px"></i>
+          <i class="ln" style="width:96%"></i><i class="ln" style="width:88%"></i><i class="ln" style="width:92%"></i>
+          <div class="sbox" style="margin-top:4px;padding:10px"><i class="ln" style="width:72%"></i><i class="ln" style="width:54%;margin-top:6px"></i></div>
+        </div>
+      </div>`,
+    proofWall: `
+      <div class="row" style="gap:10px;justify-content:space-between">
+        <i class="ln d" style="width:18%"></i><i class="ln d" style="width:18%"></i>
+        <i class="ln d" style="width:18%"></i><i class="ln d" style="width:18%"></i>
+      </div>
+      <div class="row" style="gap:10px;justify-content:space-between">
+        <i class="ln d" style="width:18%"></i><i class="ln d" style="width:18%"></i>
+        <i class="ln d" style="width:18%"></i><i class="ln d" style="width:18%"></i>
+      </div>
+      <div class="row" style="gap:10px;justify-content:space-between">
+        <i class="ln" style="width:14%"></i><i class="ln" style="width:14%"></i>
+        <i class="ln" style="width:14%"></i><i class="ln" style="width:14%"></i>
+      </div>
+      <i class="ln" style="width:48%;margin-top:8px"></i>`,
+    proofStat: `
+      <div class="row" style="gap:14px;align-items:flex-end">
+        <div class="col" style="gap:8px"><span class="sprice">07</span><i class="ln" style="width:88%"></i><i class="ln" style="width:62%"></i></div>
+        <div class="col" style="gap:8px"><span class="sprice">35</span><i class="ln" style="width:80%"></i><i class="ln" style="width:58%"></i></div>
+        <div class="col" style="gap:8px"><span class="sprice" style="color:var(--accent-deep)">3.6×</span><i class="ln" style="width:92%"></i><i class="ln" style="width:70%"></i></div>
+      </div>
+      <div class="row" style="margin-top:12px;gap:8px"><i class="ln" style="width:26%"></i><i class="ln a" style="width:14%"></i></div>
+      <p class="mono" style="font-size:8px;color:#8A8A80">Sample figures</p>`,
+    offerTiers: `
+      <div class="row" style="gap:8px;align-items:stretch;flex:1">
+        <div class="sbox col" style="justify-content:space-between"><div class="col"><i class="ln" style="width:60%"></i><span class="sprice">15k</span><i class="ln" style="width:88%"></i><i class="ln" style="width:70%"></i><i class="ln" style="width:78%"></i></div></div>
+        <div class="sbox col" style="justify-content:space-between;border-color:var(--accent);background:#FFF3EE"><div class="col"><i class="ln a" style="width:60%"></i><span class="sprice">35k</span><i class="ln" style="width:92%"></i><i class="ln" style="width:74%"></i><i class="ln" style="width:82%"></i></div><i class="pill a" style="width:100%"></i></div>
+        <div class="sbox col" style="justify-content:space-between"><div class="col"><i class="ln" style="width:60%"></i><span class="sprice">Q</span><i class="ln" style="width:84%"></i><i class="ln" style="width:66%"></i><i class="ln" style="width:76%"></i></div></div>
+      </div>`,
+    offerRetainer: `
+      <div class="sbox row" style="justify-content:space-between;align-items:flex-start">
+        <div class="col" style="gap:8px"><i class="ln d" style="width:56%"></i><i class="ln" style="width:88%"></i><i class="ln" style="width:72%"></i><i class="ln" style="width:80%"></i></div>
+        <span class="sprice" style="white-space:nowrap">3k<span style="font-size:9px;color:#8A8A80">/mo</span></span>
+      </div>
+      <div class="row" style="gap:8px"><i class="pill a" style="width:100px"></i><i class="ln" style="width:30%"></i></div>`,
+    offerSingle: `
+      <div class="sbox" style="text-align:center;padding:22px">
+        <i class="ln" style="width:34%;margin:0 auto"></i>
+        <span class="sprice" style="display:block;margin:12px 0;font-size:20px">25,000</span>
+        <i class="ln" style="width:64%;margin:0 auto"></i>
+        <i class="pill a" style="width:56%;margin:16px auto 0"></i>
+      </div>`,
+    quoteOne: `
+      <p class="squote">“The orders come in while I'm serving.”</p>
+      <div class="row" style="margin-top:10px;gap:8px">
+        <i class="dot" style="border-radius:50%"></i>
+        <div class="col"><i class="ln d" style="width:50%"></i><i class="ln" style="width:36%"></i></div>
+      </div>`,
+    quoteTwo: `
+      <div class="row" style="gap:2px;color:var(--accent-deep)"><span class="mono">★★★★★</span></div>
+      <i class="ln" style="width:92%;margin-top:8px"></i>
+      <i class="ln" style="width:76%;margin-top:5px"></i>
+      <div class="row" style="margin-top:10px;gap:8px"><i class="dot" style="border-radius:50%"></i><i class="ln d" style="width:34%"></i></div>`,
+    quoteThree: `
+      <p class="squote" style="font-size:16px">“Two weeks, then it was live.”</p>
+      <div class="row" style="margin-top:10px;gap:8px"><i class="dot" style="border-radius:50%"></i><i class="ln" style="width:40%"></i><i class="ln" style="width:20%"></i></div>`,
+    closeOne: `
+      <div class="sbox" style="text-align:center;border-color:var(--ink)">
+        <i class="ln d" style="width:62%;height:9px;margin:0 auto"></i>
+        <i class="ln" style="width:44%;margin:8px auto 0"></i>
+        <i class="pill a" style="width:52%;margin:12px auto 0"></i>
+      </div>`,
+    closeTwo: `
+      <div class="row" style="justify-content:space-between;align-items:center;gap:10px">
+        <div class="col"><i class="ln d" style="width:80%"></i><i class="ln" style="width:60%"></i></div>
+        <i class="pill a" style="width:84px"></i>
+      </div>`,
+    footColumns: `
+      <div class="sfoot" style="flex:1;align-content:center">
+        <div class="col" style="gap:7px"><i class="ln d" style="width:80%"></i><i class="ln" style="width:92%"></i><i class="ln" style="width:70%"></i><i class="ln" style="width:84%"></i></div>
+        <div class="col" style="gap:7px"><i class="ln d" style="width:70%"></i><i class="ln" style="width:86%"></i><i class="ln" style="width:64%"></i><i class="ln" style="width:78%"></i></div>
+        <div class="col" style="gap:7px"><i class="ln d" style="width:74%"></i><i class="ln" style="width:80%"></i><i class="ln" style="width:58%"></i><i class="ln" style="width:70%"></i></div>
+        <div class="col" style="gap:7px"><i class="ln d" style="width:66%"></i><i class="ln" style="width:74%"></i><i class="ln a" style="width:52%"></i><i class="ln" style="width:60%"></i></div>
+      </div>`,
+    footBig: `
+      <div class="col" style="gap:9px;justify-content:center;flex:1">
+        <i class="ln d" style="width:54%;height:12px"></i>
+        <i class="ln d" style="width:34%;height:12px"></i>
+        <div class="row" style="gap:10px;margin-top:8px"><i class="ln" style="width:16%"></i><i class="ln" style="width:16%"></i><i class="ln" style="width:16%"></i><i class="ln" style="width:16%"></i></div>
+        <div class="row" style="justify-content:space-between;margin-top:14px;border-top:1px solid rgba(11,11,11,.14);padding-top:12px">
+          <i class="ln" style="width:24%"></i><i class="ln a" style="width:12%"></i>
+        </div>
+      </div>`,
+    table: `
+      <div class="sbox" style="padding:0;overflow:hidden;flex:1;display:flex;flex-direction:column;justify-content:center">
+        <div class="row" style="padding:11px 12px;border-bottom:1px solid rgba(11,11,11,.14);gap:10px">
+          <i class="ln d" style="width:26%"></i><i class="ln d" style="width:18%"></i><i class="ln d" style="width:18%"></i><i class="ln d" style="width:18%"></i>
+        </div>
+        <div class="row" style="padding:11px 12px;gap:10px"><i class="ln" style="width:26%"></i><i class="ln" style="width:18%"></i><i class="ln" style="width:18%"></i><i class="ln a" style="width:18%"></i></div>
+        <div class="row" style="padding:11px 12px;gap:10px"><i class="ln" style="width:26%"></i><i class="ln" style="width:18%"></i><i class="ln" style="width:18%"></i><i class="ln" style="width:18%"></i></div>
+        <div class="row" style="padding:11px 12px;gap:10px"><i class="ln" style="width:26%"></i><i class="ln" style="width:18%"></i><i class="ln" style="width:18%"></i><i class="ln" style="width:18%"></i></div>
+      </div>`,
+    chatA: `
+      <div class="schat" style="flex:1;justify-content:center">
+        <div class="bubble"><i class="ln" style="width:80%"></i><i class="ln" style="width:52%;margin-top:6px"></i></div>
+        <div class="bubble bubble--me"><i class="ln" style="width:70%"></i></div>
+        <div class="bubble"><i class="ln" style="width:64%"></i><i class="ln" style="width:78%;margin-top:6px"></i></div>
+        <div class="bubble bubble--me"><i class="ln" style="width:46%"></i></div>
+      </div>
+      <p class="mono" style="font-size:8px;color:#8A8A80">Sample conversation</p>`,
+    chatB: `
+      <div class="schat" style="flex:1;justify-content:center">
+        <div class="bubble bubble--me"><i class="ln" style="width:56%"></i></div>
+        <div class="bubble"><i class="ln" style="width:84%"></i><i class="ln" style="width:52%;margin-top:6px"></i></div>
+        <div class="row" style="gap:6px;margin-top:4px"><i class="ln" style="width:52%"></i><i class="pill a" style="width:46px;height:14px"></i></div>
+        <div class="bubble" style="margin-top:4px"><i class="ln" style="width:70%"></i></div>
+      </div>`
+  };
+
+  /* ── data ─────────────────────────────────────────────────── */
+  // img: a real capture. spec: a drawn example. mock: true marks examples.
+  const pieces = [
+    // — HERO —
+    { fam: 'hero', title: 'Side B', sector: 'Records', date: '2026-11-29', img: SB + 'cutandpin-03-records-side-b.png' },
+    { fam: 'hero', title: 'Udongo', sector: 'Ceramics', date: '2026-11-29', img: SB + 'cutandpin-01-ceramics-udongo.png' },
+    { fam: 'hero', title: 'Mbele', sector: 'Cycling', date: '2026-11-29', img: SB + 'cutandpin-04-cycling-mbele.png' },
+    { fam: 'hero', title: 'Karatina', sector: 'Coffee', date: '2026-11-29', img: SB + 'cutandpin-02-coffee-karatina.png' },
+    { fam: 'hero', title: 'FrameStudio home', sector: 'Studio', date: '2026-07-12', img: LOC + 'home-hero.png' },
+    { fam: 'hero', title: 'Keel marketing', sector: 'Product', date: '2026-07-01', img: LOC + 'keel-hero.png' },
+    { fam: 'hero', title: '/seo', sector: 'Studio', date: '2026-09-02', img: LOC + 'search-hero.png' },
+    { fam: 'hero', title: '/developers', sector: 'Studio', date: '2026-10-04', img: LOC + 'developers-hero.png' },
+
+    // — BEYOND THE PAGE —
+    { fam: 'beyond', title: 'Public invoice', sector: 'Document', date: '2026-09-20', img: LOC + 'invoice-paper.png', fit: 'contain' },
+    { fam: 'beyond', title: 'Services console', sector: 'Interface', date: '2026-10-06', img: LOC + 'service-console.png' },
+
+    // — examples added later (marked) —
+    { fam: 'nav', title: 'Studio nav', sector: 'Nav', date: '2026-12-10', spec: 'navStudio', mock: true, future: true },
+    { fam: 'nav', title: 'Storefront nav', sector: 'Shop', date: '2027-01-14', spec: 'navShop', mock: true, future: true },
+    { fam: 'nav', title: 'Docs nav', sector: 'Product', date: '2027-02-02', spec: 'navDocs', mock: true, future: true },
+
+    { fam: 'proof', title: 'Recognition wall', sector: 'Wall', date: '2026-12-18', spec: 'proofWall', mock: true, future: true },
+    { fam: 'proof', title: 'Figure row', sector: 'Stats', date: '2027-01-08', spec: 'proofStat', mock: true, future: true },
+
+    { fam: 'offer', title: 'Three tiers', sector: 'Pricing', date: '2026-12-22', spec: 'offerTiers', mock: true, future: true },
+    { fam: 'offer', title: 'Monthly retainer', sector: 'Care plan', date: '2027-01-19', spec: 'offerRetainer', mock: true, future: true },
+    { fam: 'offer', title: 'Single price', sector: 'Service', date: '2027-02-11', spec: 'offerSingle', mock: true, future: true },
+
+    { fam: 'testimonial', title: 'One line, one name', sector: 'Shop', date: '2026-12-05', spec: 'quoteOne', mock: true, future: true },
+    { fam: 'testimonial', title: 'Rated quote', sector: 'Shop', date: '2027-01-26', spec: 'quoteTwo', mock: true, future: true },
+    { fam: 'testimonial', title: 'Before / after', sector: 'Studio', date: '2027-02-16', spec: 'quoteThree', mock: true, future: true },
+
+    { fam: 'close', title: 'Centred close', sector: 'CTA', date: '2026-12-29', spec: 'closeOne', mock: true, future: true },
+    { fam: 'close', title: 'Split close', sector: 'CTA', date: '2027-02-24', spec: 'closeTwo', mock: true, future: true },
+
+    { fam: 'footer', title: 'Four columns', sector: 'Shop', date: '2026-12-14', spec: 'footColumns', mock: true, future: true },
+    { fam: 'footer', title: 'Wordmark footer', sector: 'Product', date: '2027-01-30', spec: 'footBig', mock: true, future: true },
+
+    { fam: 'beyond', title: 'Stock table', sector: 'Interface', date: '2027-01-11', spec: 'table', mock: true, future: true },
+
+    // — shops entering the hero family later (real captures) —
+    { fam: 'hero', title: 'OLFATTA', sector: 'Laundry', date: '2026-10-12', img: SB + 'olfatta-01-hero.png', future: true },
+    { fam: 'hero', title: 'SokoKenya', sector: 'Marketplace', date: '2026-10-14', img: SB + 'sokokenya-01-home.png', future: true },
+    { fam: 'hero', title: 'KICKZ', sector: 'Sneakers', date: '2026-11-11', img: SB + 'kickz-01-home-hero.png', future: true },
+    { fam: 'hero', title: 'Merka Events', sector: 'Events', date: '2026-11-11', img: SB + 'merka-01-home.png', future: true },
+    { fam: 'hero', title: 'MISTARI', sector: 'Kikoi', date: '2026-11-13', img: SB + 'mistari-01-home-hero.jpg', future: true },
+    { fam: 'hero', title: 'Jikoni 254', sector: 'Food', date: '2026-11-16', img: SB + 'jikoni-01-home-hero.jpg', future: true },
+    { fam: 'hero', title: 'Ancyluxe', sector: 'Flowers', date: '2026-11-16', img: SB + 'ancyluxe-01-home-hero.jpg', future: true }
+  ];
+
+  const FAMILIES = [
+    { key: 'nav', name: 'Nav', note: 'Four links and one action. A nav that needs explaining is the problem.' },
+    { key: 'hero', name: 'Hero', note: 'One promise, one action, no paragraph.' },
+    { key: 'proof', name: 'Proof', note: 'Names, figures, captures. Anything a competitor cannot type.' },
+    { key: 'offer', name: 'Offer', note: 'Clear figures, one recommended option, no mystery tier.' },
+    { key: 'testimonial', name: 'Testimonial', note: 'A named person and a specific result. Never an adjective.' },
+    { key: 'close', name: 'Close', note: 'Ask once, at the end, with a reason to answer.' },
+    { key: 'footer', name: 'Footer', note: 'A directory, not a signature.' },
+    { key: 'beyond', name: 'Beyond the page', note: 'Invoices, consoles, tables — the objects that outlive the page.' }
+  ];
+
+  const shops = pieces.filter((p) => p.future && p.fam === 'hero' && p.img);
+  const keel = { title: 'Keel — multi-tenant shop dashboard', sector: 'Dashboards', date: '2026-07-01', img: '../public/keel/dashboard.webp' };
+
+  /* ── helpers ──────────────────────────────────────────────── */
+  // "Today" shows only what actually exists; anything flagged `future` is an example.
+  const visible = (p, growth) => (growth === 'future' ? true : !p.future);
+
+  const fmt = (d) => {
+    if (!d) return '';
+    const [y, m, day] = d.split('-');
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    return `${day} ${months[Number(m) - 1]} ${y.slice(2)}`;
+  };
+
+  function card(p, withFamily) {
+    const media = p.img
+      ? `<img src="${p.img}" alt="${p.title}" decoding="async" />`
+      : `<div class="spec">${SPECS[p.spec] || ''}</div>`;
+    return `
+      <article class="card ${p.fit === 'contain' ? 'card--contain' : ''}" tabindex="0">
+        <div class="card__media">
+          ${media}
+          ${p.mock ? '<span class="chip-mock">Example</span>' : ''}
+        </div>
+        <div class="card__meta">
+          <p class="card__title">${p.title}</p>
+          <p class="card__sub">
+            <span>${p.sector}</span>
+            ${withFamily ? `<span>${withFamily}</span>` : ''}
+            <span>${fmt(p.date)}</span>
+          </p>
+        </div>
+      </article>`;
+  }
+
+  function rail(items, withFamily) {
+    return `
+      <div class="rail-wrap">
+        <div class="rail" tabindex="0" role="group" aria-label="Scrollable row">
+          ${items.map((p) => card(p, withFamily)).join('')}
+        </div>
+        <div class="rail__foot">
+          <span class="rail__pos">1 / ${items.length}</span>
+          <div class="rail__arrows">
+            <button type="button" data-dir="-1" aria-label="Previous">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M7.5 2 3.5 6l4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button type="button" data-dir="1" aria-label="Next">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M4.5 2l4 4-4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="rail__track"><i></i></div>
+      </div>`;
+  }
+
+  /* ── designs spine ────────────────────────────────────────── */
+  function renderDesigns(growth, prev) {
+    const host = document.getElementById('nodes-designs');
+    const rows = [];
+    const empty = [];
+
+    FAMILIES.forEach((fam) => {
+      const all = pieces.filter((p) => p.fam === fam.key);
+      const shown = all.filter((p) => visible(p, growth));
+      const count = shown.length;
+      const before = prev ? all.filter((p) => visible(p, 'today')).length : 0;
+      const delta = growth === 'future' ? count - before : 0;
+
+      if (!count) {
+        empty.push(fam.name);
+        return;
+      }
+
+      const shownCards = shown.slice(0, 8);
+      const rest = count - shownCards.length;
+
+      rows.push(`
+        <section class="node ${delta > 0 ? 'node--new' : ''}">
+          <span class="node__dot" aria-hidden="true"></span>
+          <div class="node__num" data-count="${count}">${String(count).padStart(2, '0')}<small>pieces</small></div>
+          <div>
+            <div class="node__head">
+              <span class="node__name">${fam.name}</span>
+              ${delta > 0 ? `<span class="delta">+${delta} since Nov</span>` : ''}
+            </div>
+            <p class="node__note">${fam.note}</p>
+            ${rail(shownCards, null)}
+            ${rest > 0 ? `<p class="mono" style="margin-top:10px;color:var(--ink-faint)">+ ${rest} more in this family</p>` : ''}
+          </div>
+        </section>`);
+    });
+
+    if (empty.length) {
+      rows.push(`
+        <section class="node node--empty">
+          <span class="node__dot" aria-hidden="true"></span>
+          <div class="node__num">00<small>ships hidden</small></div>
+          <div>
+            <div class="node__head"><span class="node__name">Not photographed yet</span></div>
+            <p class="node__note">${empty.join(' · ')}. These families exist in the spine but render nothing until a piece is published — so the page never promises work it cannot show.</p>
+          </div>
+        </section>`);
+    }
+
+    host.innerHTML = rows.join('');
+    wire(growth);
+  }
+
+  /* ── hub spine ────────────────────────────────────────────── */
+  function renderHub(growth) {
+    const host = document.getElementById('nodes-hub');
+    const chapters = [
+      {
+        n: '01', name: 'Chapter one', title: 'A product of our own',
+        meta: '1 build · Jul 2026',
+        note: 'Before the shops, the thing they run on.'
+      },
+      {
+        n: '02', name: 'Chapter two', title: 'Then the shops started',
+        meta: '7 builds · 12 Oct – 16 Nov 2026',
+        note: 'Seven storefronts in five weeks. The run that made the studio.'
+      }
+    ];
+
+    const html = chapters.map((c) => {
+      const body = c.n === '01'
+        ? `<article class="feature">
+             <div class="feature__text">
+               <div>
+                 <p class="mono" style="color:var(--accent-deep)">${keel.sector}</p>
+                 <h3 class="display">${keel.title}</h3>
+                 <p>Stock, sales, M-Pesa and the storefront in one place, with a shop per tenant.</p>
+               </div>
+               <a class="feature__link" href="#" onclick="return false">See the build <span aria-hidden="true">↗</span></a>
+             </div>
+             <div class="feature__media"><img src="${keel.img}" alt="Keel dashboard" /></div>
+           </article>`
+        : rail(shops, 'Website');
+
+      return `
+        <section class="node">
+          <span class="node__dot" aria-hidden="true"></span>
+          <div class="node__num">${c.n}<small>chapter</small></div>
+          <div>
+            <div class="node__head">
+              <span class="node__name">${c.name}</span>
+              <span class="mono" style="color:var(--ink-faint)">${c.meta}</span>
+            </div>
+            <p class="node__note" style="font-family:'Bricolage Grotesque',sans-serif;font-weight:600;letter-spacing:-.02em;font-size:22px;color:var(--ink);margin-top:8px">${c.title}</p>
+            <p class="node__note" style="margin-top:6px">${c.note}</p>
+            ${body}
+          </div>
+        </section>`;
+    });
+
+    if (growth === 'future') {
+      html.push(`
+        <section class="node node--new">
+          <span class="node__dot" aria-hidden="true"></span>
+          <div class="node__num">03<small>chapter</small></div>
+          <div>
+            <div class="node__head">
+              <span class="node__name">Chapter three</span>
+              <span class="delta">+3 builds</span>
+            </div>
+            <p class="node__note" style="font-family:'Bricolage Grotesque',sans-serif;font-weight:600;letter-spacing:-.02em;font-size:22px;color:var(--ink);margin-top:8px">The bots arrive</p>
+            <p class="node__note" style="margin-top:6px">WhatsApp and Telegram, on the shops that already had a site.</p>
+            ${rail([
+              { title: 'OLFATTA orders', sector: 'WhatsApp', date: '2027-01-15', spec: 'chatA', mock: true },
+              { title: 'Jikoni reservations', sector: 'WhatsApp', date: '2027-02-08', spec: 'chatB', mock: true }
+            ], 'Bot')}
+            <p class="mono" style="margin-top:10px;color:var(--ink-faint)">+ 1 more in this chapter</p>
+          </div>
+        </section>`);
+    }
+
+    host.innerHTML = html.join('');
+    wire(growth);
+  }
+
+  /* ── rails + spine fill ───────────────────────────────────── */
+  function wire(growth) {
+    document.querySelectorAll('.rail-wrap').forEach((wrap) => {
+      const railEl = wrap.querySelector('.rail');
+      const track = wrap.querySelector('.rail__track i');
+      const pos = wrap.querySelector('.rail__pos');
+      const [prevBtn, nextBtn] = wrap.querySelectorAll('.rail__arrows button');
+
+      const step = () => {
+        const card = railEl.querySelector('.card');
+        return card ? card.getBoundingClientRect().width + 16 : 320;
+      };
+      const sync = () => {
+        const max = railEl.scrollWidth - railEl.clientWidth;
+        const p = max > 0 ? railEl.scrollLeft / max : 0;
+        if (track) track.style.width = `${Math.max(12, p * 100)}%`;
+        if (prevBtn) prevBtn.disabled = railEl.scrollLeft < 8;
+        if (nextBtn) nextBtn.disabled = railEl.scrollLeft > max - 8;
+        if (pos) {
+          const card = railEl.querySelector('.card');
+          const w = card ? card.getBoundingClientRect().width + 16 : 1;
+          const i = Math.min(railEl.children.length, Math.round(railEl.scrollLeft / w) + 1);
+          pos.textContent = `${i} / ${railEl.children.length}`;
+        }
+      };
+
+      railEl.addEventListener('scroll', sync, { passive: true });
+      prevBtn && prevBtn.addEventListener('click', () => railEl.scrollBy({ left: -step(), behavior: 'smooth' }));
+      nextBtn && nextBtn.addEventListener('click', () => railEl.scrollBy({ left: step(), behavior: 'smooth' }));
+      sync();
+    });
+
+    // count-up on the numerals that changed
+    document.querySelectorAll('.node__num[data-count]').forEach((el) => {
+      const to = Number(el.dataset.count);
+      const from = Number(el.dataset.from || 0);
+      el.dataset.from = String(to);
+      if (from === to || reduce()) return;
+      const small = el.querySelector('small');
+      const start = performance.now();
+      const tick = (t) => {
+        const k = Math.min(1, (t - start) / 520);
+        const v = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3)));
+        el.firstChild.nodeValue = String(v).padStart(2, '0');
+        if (k < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+      void small;
+    });
+
+    paintSpine();
+  }
+
+  function paintSpine() {
+    const view = document.body.dataset.view;
+    const spine = document.getElementById(view === 'hub' ? 'spine-hub' : 'spine-designs');
+    if (!spine) return;
+    const fill = spine.querySelector('.spine__fill');
+    if (reduce()) { fill.style.transform = 'scaleY(1)'; return; }
+    const r = spine.getBoundingClientRect();
+    const p = (window.innerHeight * 0.58 - r.top) / r.height;
+    fill.style.transform = `scaleY(${Math.max(0, Math.min(1, p))})`;
+  }
+
+  /* ── state ────────────────────────────────────────────────── */
+  let growth = 'today';
+
+  function renderAll() {
+    renderDesigns(growth, growth === 'future');
+    renderHub(growth);
+    paintSpine();
+  }
+
+  document.querySelectorAll('[data-view-btn]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.body.dataset.view = btn.dataset.viewBtn;
+      document.querySelectorAll('[data-view-btn]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      paintSpine();
+    });
+  });
+
+  document.querySelectorAll('[data-growth-btn]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      growth = btn.dataset.growthBtn;
+      document.querySelectorAll('[data-growth-btn]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      renderAll();
+    });
+  });
+
+  window.addEventListener('scroll', paintSpine, { passive: true });
+  window.addEventListener('resize', paintSpine);
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
