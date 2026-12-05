@@ -216,8 +216,7 @@ export default function ChatWidget() {
       )}
 
       {!open && nudge && (
-        <div className="fixed right-5 bottom-[124px] z-30 flex items-center gap-1.5 rounded-full border border-ink/10 bg-paper py-1.5 pl-3 pr-1.5 shadow-[0_8px_24px_rgba(11,11,11,0.14)]">
-          <button
+        <div className="fs-chat-launcher fixed right-5 bottom-[124px] z-30 flex items-center gap-1.5 rounded-full border border-ink/10 bg-paper py-1.5 pl-3 pr-1.5 shadow-[0_8px_24px_rgba(11,11,11,0.14)]">          <button
             type="button"
             onClick={openChat}
             className="flex items-center gap-2 text-[12.5px] text-ink"
@@ -241,7 +240,7 @@ export default function ChatWidget() {
 
       <div
         ref={wrapRef}
-        className={`fixed left-0 top-0 z-[56] sm:z-[35] ${open ? 'pointer-events-none' : ''}`}
+        className={`fs-chat-launcher fixed left-0 top-0 z-[56] sm:z-[35] ${open ? 'pointer-events-none' : ''}`}
         style={{
           width: LAUNCHER,
           transformOrigin: 'top left',

@@ -284,6 +284,18 @@ select:-webkit-autofill {
   }
 }
 
+/* A full-screen menu owns the screen: the chat launcher and its nudge would
+   otherwise sit on top of the sheet's last link. Nav adds `menu-open` to the
+   body; nothing about the widget's own animation is touched. */
+.fs-chat-launcher {
+  transition: opacity 160ms ease;
+}
+
+body.menu-open .fs-chat-launcher {
+  opacity: 0;
+  pointer-events: none;
+}
+
 /* Printing an invoice: the customer is printing the document, not the page.
    Everything with `data-invoice-chrome` is dashboard/checkout furniture and is
    removed; the dark page goes white so a printer does not ink a full sheet of

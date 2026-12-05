@@ -195,16 +195,18 @@ export default function NavDropdown({ label, items, transparent }) {
         <div className="max-h-[calc(100vh-5.5rem)] overflow-y-auto rounded-2xl border border-ink/10 bg-paper/95 p-2 shadow-[0_24px_70px_-35px_rgba(11,11,11,0.45)] backdrop-blur">
           {loose.length ? <div className="border-b border-ink/10 pb-1">{loose.map(renderItem)}</div> : null}
 
-          <div className="mt-1 grid grid-cols-2 gap-x-1 pt-1">
-            {groups.map((group) => (
-              <div key={group.name} className="min-w-0">
-                <p className="px-3 pb-1 pt-2 font-mono text-[9px] uppercase tracking-[0.18em] text-ink/30">
-                  {group.name}
-                </p>
-                {group.items.map(renderItem)}
-              </div>
-            ))}
-          </div>
+          {groups.length ? (
+            <div className="mt-1 grid grid-cols-2 gap-x-1 pt-1">
+              {groups.map((group) => (
+                <div key={group.name} className="min-w-0">
+                  <p className="px-3 pb-1 pt-2 font-mono text-[9px] uppercase tracking-[0.18em] text-ink/30">
+                    {group.name}
+                  </p>
+                  {group.items.map(renderItem)}
+                </div>
+              ))}
+            </div>
+          ) : null}
         </div>
       </div>
     </div>

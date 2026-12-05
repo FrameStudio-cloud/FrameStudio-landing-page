@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { Menu, X } from 'lucide-react'
+import { Menu, X, ChevronDown } from 'lucide-react'
 import LogoMark from './LogoMark'
 import NavDropdown from './NavDropdown'
 import { SERVICE_PAGES } from '../lib/servicePages'
@@ -44,15 +44,33 @@ const navItems = [
         desc: 'Search, Maps and what the AI answers say',
         group: 'Grow',
       },
+      // Planned — flip a `soon` entry into a `to` the day its route ships.
+      // { label: 'Care plans', desc: 'Monthly work after launch', soon: true },
+    ],
+  },
+  {
+    // The studio's own products, as opposed to the work it does for clients.
+    // Each row on `/products` points at the product's own page; RovK20 has no
+    // page yet, so it is a `soon` child and can never become a 404.
+    label: 'Products',
+    to: '/products',
+    children: [
+      {
+        to: '/products',
+        label: 'All products',
+        desc: 'Software we build and run ourselves',
+      },
       {
         to: '/keel',
         label: 'Keel — shop dashboard',
-        desc: 'Our own product: till, stock and M-Pesa',
+        desc: 'Till, stock and M-Pesa for Kenyan shops',
         icon: '/logos/keel-mark.png',
-        group: 'Grow',
       },
-      // Planned — flip a `soon` entry into a `to` the day its route ships.
-      // { label: 'Care plans', desc: 'Monthly work after launch', soon: true },
+      {
+        label: 'RovK20',
+        desc: 'Our second product, still in build',
+        soon: true,
+      },
     ],
   },
   {
@@ -85,6 +103,7 @@ const navItems = [
 
 export default function Nav() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [openGroup, setOpenGroup] = useState(null)
   const [homeScrolled, setHomeScrolled] = useState(false)
   const navRef = useRef(null)
   const overlayRef = useRef(null)
@@ -93,6 +112,10 @@ export default function Nav() {
   const isHome = location.pathname === '/'
   const scrolled = !isHome || homeScrolled
   const transparent = !scrolled
+  // While the mobile sheet is open the bar sits on the dark sheet too. Without
+  // this, a scrolled page keeps its paper bar and the menu is cut in half by a
+  // light strip with dark-on-dark links.
+  const onDark = menuOpen || transparent
 
   useEffect(() => {
     if (isHome) {
@@ -109,8 +132,19 @@ export default function Nav() {
   }, [isHome])
 
   useEffect(() => {
-    requestAnimationFrame(() => setMenuOpen(false))
+    requestAnimationFrame(() => {
+      setMenuOpen(false)
+      setOpenGroup(null)
+    })
   }, [location.pathname])
+
+  // A full-screen sheet owns the screen: the chat launcher and its nudge would
+  // otherwise sit on top of the sheet's last link. CSS does the hiding, so the
+  // widget's own animation state is untouched.
+  useEffect(() => {
+    document.body.classList.toggle('menu-open', menuOpen)
+    return () => document.body.classList.remove('menu-open')
+  }, [menuOpen])
 
   useEffect(() => {
     if (!overlayRef.current) return
@@ -126,7 +160,7 @@ export default function Nav() {
         )
         .fromTo(items,
           { y: -24, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.4, stagger: 0.06, ease: 'power3.out' },
+          { y: 0, opacity: 1, duration: 0.34, stagger: 0.02, ease: 'power3.out' },
           '-=0.1'
         )
     } else {
@@ -147,6 +181,27 @@ export default function Nav() {
     }
   }, [menuOpen])
 
+  const openMenu = () => {
+    // Open the section the current page belongs to, so it is one tap away
+    // rather than hidden behind a chevron. Top-level pages open nothing.
+    const section = navItems.find((item) =>
+      item.children?.some(
+        (child) =>
+          child.to &&
+          (location.pathname === child.to || location.pathname.startsWith(`${child.to}/`)),
+      ),
+    )
+    setOpenGroup(section?.label ?? null)
+    setMenuOpen(true)
+  }
+
+  const closeMenu = () => {
+    setMenuOpen(false)
+    setOpenGroup(null)
+  }
+
+  const toggleMenu = () => (menuOpen ? closeMenu() : openMenu())
+
   const linkClass = ({ isActive }) =>
     `text-sm font-medium transition-colors ${
       isActive
@@ -165,17 +220,17 @@ export default function Nav() {
     <nav
       ref={navRef}
       className={`fixed top-0 left-0 right-0 z-50 transition-colors duration-300 ${
-        transparent ? '' : 'bg-paper/90 backdrop-blur border-b border-ink/10'
+        onDark ? '' : 'bg-paper/90 backdrop-blur border-b border-ink/10'
       }`}
     >
       <div className="max-w-[1400px] mx-auto px-6 md:px-10 lg:px-16">
         <div className="flex items-center justify-between h-16 md:h-[72px]">
-          <NavLink to="/" className={`flex items-center gap-2 font-display text-xl font-semibold tracking-[-0.02em] shrink-0 transition-colors duration-300 ${transparent ? 'text-paper' : 'text-ink'}`}>
-            <LogoMark className={`w-5 h-5 sm:w-6 sm:h-6 shrink-0 ${transparent ? 'text-accent' : 'text-ink'}`} />
-            Frame<span className={transparent ? 'text-paper/45' : 'text-ink/40'}>Studio</span>
+          <NavLink to="/" className={`flex items-center gap-2 font-display text-lg xl:text-xl font-semibold tracking-[-0.02em] shrink-0 transition-colors duration-300 ${onDark ? 'text-paper' : 'text-ink'}`}>
+            <LogoMark className={`w-5 h-5 sm:w-6 sm:h-6 shrink-0 ${onDark ? 'text-accent' : 'text-ink'}`} />
+            Frame<span className={onDark ? 'text-paper/45' : 'text-ink/40'}>Studio</span>
           </NavLink>
 
-          <div className="hidden lg:flex items-center gap-5 xl:gap-7">
+          <div className="hidden lg:flex items-center gap-3.5 xl:gap-6">
             {navItems.map((item) =>
               item.children ? (
                 <NavDropdown key={item.label} items={item.children} label={item.label} transparent={transparent} />
@@ -187,17 +242,17 @@ export default function Nav() {
             )}
             <NavLink
               to="/contact"
-              className="text-sm font-semibold px-5 py-2.5 rounded-full whitespace-nowrap transition-all bg-accent text-ink hover:bg-accent-deep"
+              className="text-sm font-semibold px-4 xl:px-5 py-2.5 rounded-full whitespace-nowrap transition-all bg-accent text-ink hover:bg-accent-deep"
             >
               Get Started
             </NavLink>
           </div>
 
           <button
-            onClick={() => setMenuOpen(!menuOpen)}
+            onClick={toggleMenu}
             aria-label={menuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={menuOpen}
-            className={`lg:hidden p-2 -mr-2 relative z-50 transition-colors ${transparent ? 'text-paper/80' : 'text-ink/60'}`}
+            className={`lg:hidden p-2 -mr-2 relative z-50 transition-colors ${onDark ? 'text-paper/80' : 'text-ink/60'}`}
           >
             {menuOpen ? <X size={22} /> : <Menu size={22} />}
           </button>
@@ -212,70 +267,108 @@ export default function Nav() {
     >
       <div className="absolute inset-0 bg-ink/95 backdrop-blur-md" />
       <div className="absolute -top-24 -left-20 w-80 h-80 bg-accent/[0.12] rounded-full blur-[120px] pointer-events-none" />
-      {/* `safe center` rather than `justify-center`: with the Services and
-          Portfolio children the list is taller than a small phone, and a plain
-          centred flex column clips its first row out of scroll reach. */}
-      <div className="relative z-10 flex h-full flex-col items-center gap-7 overflow-y-auto overscroll-contain px-6 py-24 [justify-content:safe_center]">
-        {navItems.map((item) =>
-          item.children ? (
-            <div key={item.label} className="flex flex-col items-center gap-3">
-              <NavLink
-                to={item.to}
-                className={({ isActive }) =>
-                  `mobile-link font-display text-3xl sm:text-4xl font-semibold tracking-[-0.02em] transition-colors ${
-                    isActive || sectionActive(item) ? 'text-accent' : 'text-paper/55 hover:text-paper'
-                  }`
-                }
-              >
-                {item.label}
-              </NavLink>
-              <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1">
-                {item.children
-                  .filter((child) => child.to && child.to !== item.to)
-                  .map((child) => (
-                    <NavLink
-                      key={child.to}
-                      to={child.to}
-                      className={({ isActive }) =>
-                        `mobile-link inline-flex items-center gap-1.5 text-sm transition-colors ${
-                          isActive ? 'text-accent' : 'text-paper/40 hover:text-paper/75'
-                        }`
-                      }
-                    >
-                      {child.icon ? (
-                        <img
-                          src={child.icon}
-                          alt=""
-                          width={13}
-                          height={13}
-                          className="h-3.5 w-3.5 shrink-0 object-contain"
-                        />
-                      ) : null}
-                      {child.label}
-                    </NavLink>
-                  ))}
-              </div>
-            </div>
-          ) : (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              className={({ isActive }) =>
-                `mobile-link font-display text-3xl sm:text-4xl font-semibold tracking-[-0.02em] transition-colors ${
-                  isActive ? 'text-accent' : 'text-paper/55 hover:text-paper'
-                }`
-              }
-            >
-              {item.label}
-            </NavLink>
-          ),
-        )}
-        <NavLink
-          to="/contact"
-          className="mobile-link mt-6 bg-accent text-ink font-semibold px-10 py-4 rounded-full text-lg hover:bg-accent-deep transition-all"
-        >
-          Get Started
-        </NavLink>
+      {/* A stack of full-width rows rather than a centred cloud of small links:
+          the three sections expand downward on tap, and every row is a thumb
+          target (52px top level, 44px inside). Opening a section on a page that
+          belongs to it is handled in the effect above. */}
+      <div className="relative z-10 h-full overflow-y-auto overscroll-contain px-6 pb-10 pt-20">
+        <nav aria-label="Mobile menu" className="mx-auto w-full max-w-sm">
+          <ul className="border-t border-paper/10">
+            {navItems.map((item) =>
+              item.children ? (
+                <li key={item.label} className="border-b border-paper/10">
+                  <button
+                    type="button"
+                    onClick={() => setOpenGroup(openGroup === item.label ? null : item.label)}
+                    aria-expanded={openGroup === item.label}
+                    aria-controls={`mobile-${item.label.toLowerCase()}`}
+                    className={`mobile-link flex min-h-[56px] w-full items-center justify-between gap-4 py-2 text-left font-display text-[26px] font-semibold tracking-[-0.02em] transition-colors ${
+                      sectionActive(item) ? 'text-accent' : 'text-paper/80 hover:text-paper'
+                    }`}
+                  >
+                    {item.label}
+                    <ChevronDown
+                      size={20}
+                      aria-hidden="true"
+                      className={`shrink-0 text-paper/35 transition-transform duration-300 motion-reduce:transition-none ${
+                        openGroup === item.label ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </button>
+
+                  {/* Height is animated with the grid-rows trick so the links
+                      below move down instead of the panel popping open. */}
+                  <div
+                    id={`mobile-${item.label.toLowerCase()}`}
+                    inert={openGroup === item.label ? undefined : true}
+                    className={`grid transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none ${
+                      openGroup === item.label ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
+                    }`}
+                  >
+                    <div className="overflow-hidden">
+                      <ul className="pb-2">
+                        {item.children.map((child) =>
+                          child.to ? (
+                            <li key={child.to}>
+                              <NavLink
+                                to={child.to}
+                                className={({ isActive }) =>
+                                  `mobile-link flex min-h-[44px] items-center gap-2 border-t border-paper/[0.07] text-[15px] leading-snug transition-colors ${
+                                    isActive ? 'text-accent' : 'text-paper/60 hover:text-paper'
+                                  }`
+                                }
+                              >
+                                {child.icon ? (
+                                  <img
+                                    src={child.icon}
+                                    alt=""
+                                    width={16}
+                                    height={16}
+                                    className="h-4 w-4 shrink-0 object-contain"
+                                  />
+                                ) : null}
+                                {child.label}
+                              </NavLink>
+                            </li>
+                          ) : (
+                            <li key={child.label}>
+                              <div className="flex min-h-[44px] items-center justify-between gap-3 border-t border-paper/[0.07] text-[15px] text-paper/35">
+                                <span>{child.label}</span>
+                                <span className="rounded-full border border-paper/15 px-2 py-0.5 font-mono text-[8px] uppercase tracking-[0.16em]">
+                                  Soon
+                                </span>
+                              </div>
+                            </li>
+                          ),
+                        )}
+                      </ul>
+                    </div>
+                  </div>
+                </li>
+              ) : (
+                <li key={item.to} className="border-b border-paper/10">
+                  <NavLink
+                    to={item.to}
+                    className={({ isActive }) =>
+                      `mobile-link flex min-h-[56px] items-center font-display text-[26px] font-semibold tracking-[-0.02em] transition-colors ${
+                        isActive ? 'text-accent' : 'text-paper/80 hover:text-paper'
+                      }`
+                    }
+                  >
+                    {item.label}
+                  </NavLink>
+                </li>
+              ),
+            )}
+          </ul>
+
+          <NavLink
+            to="/contact"
+            className="mobile-link mt-6 flex min-h-[54px] items-center justify-center rounded-full bg-accent px-8 text-lg font-semibold text-ink transition-colors hover:bg-accent-deep"
+          >
+            Get Started
+          </NavLink>
+        </nav>
       </div>
     </div>
   </>)
