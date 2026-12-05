@@ -26,6 +26,7 @@ const Services = lazy(() => import('./pages/Services'))
 const ServicePage = lazy(() => import('./pages/ServicePage'))
 const Seo = lazy(() => import('./pages/Seo'))
 const Keel = lazy(() => import('./pages/Keel'))
+const Products = lazy(() => import('./pages/Products'))
 const About = lazy(() => import('./pages/About'))
 const Portfolio = lazy(() => import('./pages/Portfolio'))
 const Websites = lazy(() => import('./pages/Websites'))
@@ -74,6 +75,9 @@ export default function App() {
             {/* Inside Layout but under the Services dropdown in the nav, because it
                 is a service page reached from the menu rather than a top-level one. */}
             <Route path="/seo" element={<Seo />} />
+            {/* The shelf of products the studio owns; each row points at the
+                product's own page, which keeps its existing URL. */}
+            <Route path="/products" element={<Products />} />
             <Route path="/keel" element={<Keel />} />
             <Route path="/about" element={<About />} />
             <Route path="/portfolio" element={<Portfolio />} />

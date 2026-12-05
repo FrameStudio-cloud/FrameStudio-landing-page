@@ -95,7 +95,8 @@ export default function Footer() {
               <li><Link to="/services/mpesa-payments" className="text-paper/50 hover:text-accent transition-colors">M-Pesa &amp; payments</Link></li>
               <li><Link to="/services/custom-builds" className="text-paper/50 hover:text-accent transition-colors">Custom builds</Link></li>
               <li><Link to="/services/website-maintenance" className="text-paper/50 hover:text-accent transition-colors">Maintenance</Link></li>
-              <li><Link to="/keel" className="text-paper/50 hover:text-accent transition-colors">Dashboards</Link></li>
+              <li><Link to="/products" className="text-paper/50 hover:text-accent transition-colors">Products</Link></li>
+              <li><Link to="/keel" className="text-paper/50 hover:text-accent transition-colors">Keel</Link></li>
               <li><Link to="/seo" className="text-paper/50 hover:text-accent transition-colors">SEO</Link></li>
               <li><Link to="/developers" className="text-paper/50 hover:text-accent transition-colors">Developers</Link></li>
               <li><Link to="/blog" className="text-paper/50 hover:text-accent transition-colors">Blog</Link></li>

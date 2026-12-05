@@ -9,7 +9,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const distDir = path.join(__dirname, 'dist')
 
 const routes = [
-  '/', '/services', '/seo', '/keel', '/about', '/portfolio', '/portfolio/designs',
+  '/', '/services', '/seo', '/products', '/keel', '/about', '/portfolio', '/portfolio/designs',
   '/portfolio/websites', '/developers', '/pricing',
   '/contact', '/faq', '/blog', '/terms', '/privacy',
   '/refund', '/cookies',
@@ -157,6 +157,7 @@ function writeSitemap(blogPosts, projectPosts, designPosts = []) {
     { path: '/services', priority: '0.9' },
     ...SERVICE_PAGES.map((page) => ({ path: `/services/${page.slug}`, priority: '0.9' })),
     { path: '/seo', priority: '0.9' },
+    { path: '/products', priority: '0.8' },
     { path: '/keel', priority: '0.8' },
     { path: '/about', priority: '0.7' },
     { path: '/portfolio', priority: '0.8' },
