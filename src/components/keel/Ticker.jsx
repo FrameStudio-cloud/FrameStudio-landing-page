@@ -20,7 +20,7 @@ const FIGURES = [
 
 export default function Ticker() {
   return (
-    <div className="border-y border-paper/10 bg-ink py-4">
+    <div className="border-t border-paper/10 bg-ink pt-4">
       <div className="marquee-mask overflow-hidden">
         <div aria-hidden="true" className="flex w-max animate-marquee items-center gap-10 whitespace-nowrap">
           {[...FIGURES, ...FIGURES, ...FIGURES, ...FIGURES].map((figure, i) => (

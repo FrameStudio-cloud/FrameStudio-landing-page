@@ -6,6 +6,10 @@
  * baked into the image, so a domain move costs one string, and the caption
  * always says which shop is on screen. Never caption a capture as if it were
  * the visitor's own data.
+ *
+ * It sits inside the site's content column everywhere it is used. The page
+ * frame is what makes the capture read as software rather than as the
+ * visitor's own dashboard, so the chrome and the caption are not optional.
  */
 export default function ShotFrame({ src, alt, url, caption, width = 1600, height = 1000, eager = false }) {
   return (
