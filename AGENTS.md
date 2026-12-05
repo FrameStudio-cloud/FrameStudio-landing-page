@@ -210,6 +210,7 @@ It prints only problems. An empty report is the pass — plus the prerender's ow
 | `/services/custom-builds` | Custom builds | `src/pages/ServicePage.jsx` (registry) |
 | `/services/website-maintenance` | Website maintenance | `src/pages/ServicePage.jsx` (registry) |
 | `/seo` | SEO | `src/pages/Seo.jsx` — in the Services dropdown |
+| `/products` | Products | `src/pages/Products.jsx` — the studio's own software, one row each (see below) |
 | `/keel` | Keel | `src/pages/Keel.jsx` — the studio's page about its own product (see below) |
 | `/about` | About | `src/pages/About.jsx` |
 | `/portfolio` | Portfolio | `src/pages/Portfolio.jsx` — project grid + the design shelf (see below) |
@@ -362,11 +363,8 @@ Nothing on this page is a sequence, so it is a grid, deliberately.
 `navItems` in `Nav.jsx` gives Portfolio `children: [The work, Websites, Designs]`,
 the same shape as Services, and its parent row is `/portfolio` itself.
 `NavDropdown` needs no change for this — it derives its own active state from
-`items`. One consequence: the mobile overlay lists Portfolio + Websites + Designs,
-and those extra rows are what pushed the overlay past a 844px viewport, so the
-overlay body is now `overflow-y-auto` with `[justify-content:safe_center]`
-(centred when it fits, scrollable when it does not). Do not put `justify-center`
-back on an overflowing flex column: it clips the top row.
+`items`. The mobile sheet is an accordion (see the nav rules below), so the extra
+Portfolio rows cost nothing until the group is opened.
 
 ---
 
@@ -515,6 +513,28 @@ Rules that must survive edits:
 - Charts are SVG/DOM with GSAP entrances that skip under `prefers-reduced-motion`;
   no chart library, no screenshot of a dashboard.
 
+## Products (`/products`)
+
+The shelf of software the studio owns, as opposed to the work it does for
+clients. One product per row, read left to right: number, name, one line, the
+way in.
+
+- `src/lib/products.js` is the list. A row exists only for something real:
+  Keel is live and links to `/keel`; RovK20 is in build and is **not a link**,
+  because a row that looks clickable and goes nowhere is the one thing this page
+  must never ship.
+- One row per product rather than a card grid: two cards side by side would put
+  a shipped product and an unbuilt one on equal footing.
+- No prices here. Keel's plans live in `src/lib/keel.js` and the dashboard's
+  price list owns the figures a customer reads; a copy here would be a second
+  place to drift.
+- Reached from the **Products dropdown** in the nav (All products / Keel /
+  RovK20). RovK20 is a `soon` child, so it renders with a "Soon" chip and no
+  route — the nav cannot produce a 404.
+- Prerendered and in `sitemap.xml` like every other marketing route, with
+  `CollectionPage` + `ItemList` JSON-LD built from the same array on screen.
+  An item with no URL simply omits `url`.
+
 ## Keel Page (`/keel`)
 
 The studio's page about its own product. Keel has a full site at
@@ -526,14 +546,50 @@ detail. Two copies of the same copy would compete in search and drift in a month
   storefront links. **`/pricing` imports `KEEL_PLANS` from here**, so the two
   pages cannot disagree about what Keel costs. Change the price once.
 - `src/components/keel/` — `ShotFrame` (browser chrome around a real capture),
-  `AssistantDemo` (a drawn conversation, labelled sample), `StkSteps` (M-Pesa as
-  three objects), `SpecSheet` (the engineering in the label voice), `Ticker`
-  (the dashboard's figures moving), `ArtefactCards` (the four places a shop's
-  system lives, in the accent) and `Painted` (a keyword on a marker block).
-- `Painted` is the page's one type trick: the word switches to Instrument Serif
-  italic and a block sweeps in behind it. On ink sections use `solid` — an ink
-  glyph on ink is invisible unless the block covers the whole word. One per
-  headline; two reads as a highlighter leak.
+  `KeelHero` (the centred cover and its fan of lines), `AssistantDemo` (a drawn
+  conversation, labelled sample), `StkGuide` (the STK Push guide as a collage),
+  `SpecSheet` (the engineering in the label voice), `Ticker` (the dashboard's
+  figures moving), `ArtefactCards` (the four places a shop's system lives, in the
+  accent) and `Companion` (the mascot that follows the page).
+- **The page is laid out as a manual, not as marketing sections.** That is its
+  whole reason for looking unlike every other route:
+  - It opens with a **cover**: a centred headline set in Instrument Serif, one
+    line of supporting copy, two pills, then a **fan of hairlines** drawing in
+    from both edges to a single Keel tile, with the product's real integrations
+    (WhatsApp, M-Pesa, Telegram, Paystack) sitting on the lines. The fan is one
+    SVG that spans the site's content column, not the viewport — every section
+    keeps the same gutters as the rest of the site. `KeelHero.jsx`.
+  - The headline is the one place on the site where Instrument Serif runs a
+    whole line instead of a single italic word. That is a deliberate exception
+    for this cover and belongs to this page only; do not copy it to another
+    hero without deciding the same thing again.
+  - The fan is decorative: `aria-hidden`, with the tile names as `sr-only` text
+    inside the tiles. Nothing in the composition carries information a reader
+    would miss if it failed to load.
+  - Under the cover, the real capture sits in the content column like every
+    other screenshot on the site, with the sample ticker attached below it —
+    the capture is not full-bleed.
+  - After that it is **one paper surface**, not alternating ink/paper/cream
+    bands. There is no contents rail: the chapter numbers are the navigation,
+    and removing the rail kept the old 200px gutter from squeezing the copy.
+  - `Chapter` is the only section component: an oversized chapter number, a mono
+    label (`03 — The assistant`), the title and one lead line. `tone="ink"` or
+    `tone="cream"` turns the chapter into a rounded inset **panel** — the
+    assistant and the price list are product rooms, not another band across the
+    page. A paper chapter is separated by a hairline, never a background.
+  - The price list is a **two-column ledger inside the dark panel** (one rule
+    down the middle, no cards). The Free and Pro CTAs sit on the same line
+    because the feature lists are `flex-1`; keep that or the columns drift.
+  - The M-Pesa chapter (`04`) is a **collage of the five STK Push guide frames**
+    in `public/keel/stk/step-0N.webp` (1280px WebP, ~60KB each), two columns
+    with a slight alternating tilt that straightens on hover, one column with no
+    tilt below `md`. The sixth grid cell is the note that says the frames show
+    the sample shop and example amounts — keep it, or a screenshot with a total
+    reads as real money. The drawn `StkSteps` component is no longer rendered on
+    this page; it stays in the repo for reuse.
+- `Painted` (the marker-block keyword) is no longer used on `/keel`: eight of
+  them was exactly what made the page look like every other one. The component
+  and its CSS stay available for other pages.
 - `JobsCycle` advances the four jobs on its own with a filling bar under the
   current row, and the current row is a step larger. It carries the same
   obligations as `LiveDemo`: a **Pause** button (WCAG 2.2.2), no timer and no
@@ -568,9 +624,10 @@ Rules that must survive edits:
 - The page carries `SoftwareApplication` JSON-LD with the two plans. This is the
   one page on the site where rich results are likely, so keep the offers in step
   with `KEEL_PLANS`.
-- It opens dark and alternates ink / paper / cream, one accent word per
-  headline, and every section reveal is `data-reveal` (skipped under
-  `prefers-reduced-motion`, where the finished state is what renders).
+- It runs on one paper surface, not alternating full-width colour bands: cover,
+  capture, ticker, then eight chaptered sections on `bg-paper`. `data-reveal`
+  still guards every block, and `prefers-reduced-motion` renders the finished
+  page — nothing on the page depends on a scroll-driven component.
 - "Not for you if…" stays. Naming what Keel does not do is the part that makes
   the rest believable.
 
@@ -660,7 +717,7 @@ Gotchas:
 
 - `src/App.jsx` — BrowserRouter, Layout wrapper, 12 routes
 - `src/components/Layout.jsx` — Nav + Outlet + Footer
-- `src/components/Nav.jsx` — Links: Services (dropdown), Portfolio (dropdown: Work / Designs), Developers, Blog, Pricing, About, Contact + "Get Started"
+- `src/components/Nav.jsx` — Links: Services (dropdown), Portfolio (dropdown: Work / Designs), Products (dropdown: All products / Keel / RovK20), Developers, Blog, Pricing, About, Contact + "Get Started"
 - `src/components/Footer.jsx` — 4-column footer with social icons (WhatsApp, Instagram, LinkedIn, Facebook, X/Twitter, YouTube, TikTok, GitHub)
 - `src/pages/Home.jsx` — Imports Hero, Services, WhyUs, CTA components
 
@@ -691,9 +748,22 @@ Rules that must survive edits:
   cannot produce a 404.
 - The panel is `bg-paper` even when the nav is transparent over the hero —
   a see-through panel over a dark photo is unreadable.
-- Mobile does not repeat the dropdown chrome: the overlay shows the parent
-  link and its children as a smaller row beneath it, and every entry keeps the
-  `mobile-link` class so the GSAP stagger still covers it.
+- The mobile sheet is a **left-aligned accordion**, not a centred cloud of small
+  links:
+  - A top-level row is `min-h-[56px]` with `text-[26px]`; a child row is
+    `min-h-[44px]` with `text-[15px]`. Those are thumb targets first — do not
+    shrink them back to `text-sm` chips to fit more on screen.
+  - Section rows are `<button aria-expanded aria-controls>` with a rotating
+    chevron; the panel is a `grid-rows-[0fr|1fr]` height transition and carries
+    `inert` while closed, so collapsed links are not tabbable.
+  - Opening the sheet on a page inside a section opens that section
+    (`openMenu` in `Nav.jsx`). A `soon` child is a non-tappable row with a
+    "Soon" chip, the same as the desktop panel.
+  - Every entry keeps the `mobile-link` class so the GSAP stagger still covers
+    it, and the whole sheet scrolls with `overflow-y-auto` when a group is open.
+- While the sheet is open the bar goes dark (`onDark`) and the chat launcher is
+  hidden by `body.menu-open .fs-chat-launcher` in `index.css` — otherwise the
+  mascot sits on the sheet's CTA. `Nav` toggles that body class.
 
 ## Build & Lint
 
