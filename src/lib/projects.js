@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { createClient } from '@supabase/supabase-js'
-import { normalizeDesignRow } from './designs'
+import { isMotion, motionTile, normalizeDesignRow } from './designs'
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
@@ -27,6 +27,8 @@ function normalize(row) {
     coverPalette: row.cover_palette ?? 0,
     coverFit: row.cover_fit === 'contain' ? 'contain' : 'cover',
     screenshots: Array.isArray(row.screenshots) ? row.screenshots : [],
+    // motion is opt-in: null means the design is a still, exactly as before
+    preview: row.preview ?? null,
     palette: Array.isArray(row.palette) ? row.palette : [],
     fonts: Array.isArray(row.fonts) ? row.fonts : [],
     stack: Array.isArray(row.stack) ? row.stack : [],
@@ -54,7 +56,7 @@ export async function fetchPortfolio() {
       if (client) {
         const { data, error } = await client
           .from('portfolio_projects')
-          .select('slug, title, kind, category, excerpt, date, tags, live_url, cover_palette, cover_fit, screenshots, palette, fonts, stack, story, published, site')
+          .select('slug, title, kind, category, excerpt, date, tags, live_url, cover_palette, cover_fit, screenshots, preview, palette, fonts, stack, story, published, site')
           .eq('published', true)
           .in('site', ['framestudio', 'all'])
           .order('sort_order', { ascending: true })
@@ -65,6 +67,9 @@ export async function fetchPortfolio() {
           cache = {
             projects: rows.filter((row) => row.kind !== 'design'),
             designs: rows.filter((row) => row.kind === 'design').map(normalizeDesignRow),
+            // built from `rows`, before the kind split: motion can be a design
+            // or a project, and normalizeDesignRow drops `tags` and `kind`
+            motion: rows.filter(isMotion).map(motionTile),
           }
           return cache
         }
@@ -73,7 +78,7 @@ export async function fetchPortfolio() {
       // fall through to the empty state
     }
 
-    cache = { projects: [], designs: [] }
+    cache = { projects: [], designs: [], motion: [] }
     return cache
   })().finally(() => {
     inflight = null
@@ -127,6 +132,32 @@ export function useDesigns() {
   }, [])
 
   return { designs, loading }
+}
+
+/**
+ * The motion index — pieces tagged `motion` that also have a clip.
+ *
+ * Same cached read as everything else on the portfolio, so this hook costs no
+ * request. Empty means nothing is tagged yet, not that the read failed.
+ */
+export function useMotion() {
+  const [motion, setMotion] = useState([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    let cancelled = false
+    fetchPortfolio().then((result) => {
+      if (!cancelled) {
+        setMotion(result.motion)
+        setLoading(false)
+      }
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  return { motion, loading }
 }
 
 export function categoriesOf(projects) {

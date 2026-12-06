@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { ArrowUpRight } from 'lucide-react'
+import PreviewClip from './PreviewClip'
 
 /**
  * One piece on the design spine — a row of `/portfolio/designs`.
@@ -37,19 +38,29 @@ export default function SpineEntry({ design, index, imageSide = 'right' }) {
         <div className={`${imageCol} md:row-start-1`}>
           {design.cover ? (
             <div
+              data-tile
               className={`overflow-hidden rounded-2xl bg-cream ${
                 hasPlate ? 'p-4 sm:p-6' : ''
               }`}
             >
-              <img
-                src={design.cover}
-                alt={design.page ? `${design.title} — ${design.page}` : design.title}
-                loading="lazy"
-                decoding="async"
-                className={`w-full transition-transform duration-700 ease-out group-hover:scale-[1.015] ${
-                  hasPlate ? 'h-auto object-contain' : 'aspect-[16/10] object-cover object-top'
-                }`}
-              />
+              {design.preview?.thumb && !hasPlate ? (
+                // the motion is the piece. A plate entry (coverFit: contain) is
+                // not a 16:10 crop of a live page, so it keeps its still.
+                <PreviewClip
+                  preview={design.preview}
+                  className="aspect-[16/10] w-full transition-transform duration-700 ease-out group-hover:scale-[1.015]"
+                />
+              ) : (
+                <img
+                  src={design.cover}
+                  alt={design.page ? `${design.title} — ${design.page}` : design.title}
+                  loading="lazy"
+                  decoding="async"
+                  className={`w-full transition-transform duration-700 ease-out group-hover:scale-[1.015] ${
+                    hasPlate ? 'h-auto object-contain' : 'aspect-[16/10] object-cover object-top'
+                  }`}
+                />
+              )}
             </div>
           ) : (
             <div className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden rounded-2xl bg-ink">

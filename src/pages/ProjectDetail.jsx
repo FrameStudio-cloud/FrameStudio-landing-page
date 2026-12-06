@@ -2,7 +2,9 @@ import { useMemo, useRef } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react'
 import { useProjects } from '../lib/projects'
+import { labelTags, normalizePreview } from '../lib/designs'
 import PageMeta from '../components/PageMeta'
+import ScrollFilm from '../components/portfolio/ScrollFilm'
 import { absoluteUrl, pageTitle } from '../lib/meta'
 
 export default function ProjectDetail() {
@@ -54,6 +56,7 @@ export default function ProjectDetail() {
   }
 
   const heroShot = project.screenshots?.[0]
+  const preview = normalizePreview(project.preview)
 
   return (
     <>
@@ -105,7 +108,7 @@ export default function ProjectDetail() {
               <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-ink-soft">
                 {project.category}
               </p>
-              {project.tags.map((tag) => (
+              {labelTags(project.tags).map((tag) => (
                 <span key={tag} className="text-[10px] uppercase tracking-[0.14em] text-ink/40">
                   {tag.replace(/-/g, ' ')}
                 </span>
@@ -137,6 +140,23 @@ export default function ProjectDetail() {
           </header>
 
           <article ref={detailRef} className="mt-12">
+            {preview?.film ? (
+              <section className="mb-14">
+                <div className="flex items-center gap-4">
+                  <h2 className="font-mono text-[10px] uppercase tracking-[0.22em] text-ink/50">
+                    The page, in motion
+                  </h2>
+                  <span className="h-px flex-1 bg-ink/10" />
+                </div>
+                <ScrollFilm film={preview.film} className="mt-6 aspect-[16/10] w-full" />
+                <p className="mt-3 text-[11px] uppercase tracking-[0.14em] text-ink/40">
+                  {preview.film.seconds ? `${preview.film.seconds}-second scroll-through` : 'Scroll-through'}
+                  {' · '}
+                  plays in view, pause or replay any time
+                </p>
+              </section>
+            ) : null}
+
             {project.screenshots.length > 0 && (
               <section>
                 <div className="flex items-center gap-4">

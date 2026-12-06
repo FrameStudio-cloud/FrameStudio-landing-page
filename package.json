@@ -11,7 +11,9 @@
     "prerender": "node prerender.js",
     "og": "node scripts/og-image.mjs",
     "docs:shot": "node scripts/docs-shot.mjs",
-    "designs:shot": "node scripts/design-shots.mjs",
+    "designs:capture": "node scripts/design-capture.mjs",
+    "designs:shot": "node scripts/design-capture.mjs",
+    "capture:serve": "node scripts/capture-service.mjs",
     "lint": "eslint .",
     "seo:audit": "node scripts/seo-audit.mjs",
     "preview": "vite preview"
@@ -43,3 +45,4 @@
     "vite": "^8.0.12"
   }
 }
+

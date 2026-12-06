@@ -10,7 +10,7 @@ const distDir = path.join(__dirname, 'dist')
 
 const routes = [
   '/', '/services', '/seo', '/products', '/keel', '/about', '/portfolio', '/portfolio/designs',
-  '/portfolio/websites', '/developers', '/pricing',
+  '/portfolio/websites', '/portfolio/motion', '/developers', '/pricing',
   '/contact', '/faq', '/blog', '/terms', '/privacy',
   '/refund', '/cookies',
   // Service pages come from the registry, so a new page is prerendered and added
@@ -163,6 +163,7 @@ function writeSitemap(blogPosts, projectPosts, designPosts = []) {
     { path: '/portfolio', priority: '0.8' },
     { path: '/portfolio/designs', priority: '0.7' },
     { path: '/portfolio/websites', priority: '0.7' },
+    { path: '/portfolio/motion', priority: '0.7' },
     { path: '/developers', priority: '0.8' },
     { path: '/pricing', priority: '0.8' },
     { path: '/contact', priority: '0.7' },

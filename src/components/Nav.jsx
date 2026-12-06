@@ -92,6 +92,11 @@ const navItems = [
         label: 'Designs',
         desc: 'Single sections and interfaces, hung on a line',
       },
+      {
+        to: '/portfolio/motion',
+        label: 'Motion',
+        desc: 'Sections that move, captured frame by frame',
+      },
     ],
   },
   { to: '/developers', label: 'Developers' },

@@ -2,6 +2,7 @@ import { useParams, Link } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react'
 import { useDesigns } from '../lib/projects'
 import PageMeta from '../components/PageMeta'
+import PreviewClip from '../components/portfolio/PreviewClip'
 import { absoluteUrl, pageTitle } from '../lib/meta'
 
 /**
@@ -158,13 +159,24 @@ export default function DesignDetail() {
                 {screens.map((shot, i) => (
                   <figure key={`${shot.src}-${i}`}>
                     <div className="relative flex justify-center overflow-hidden rounded-2xl border border-ink/10 bg-cream">
-                      <img
-                        src={shot.src}
-                        alt={shot.title || shot.caption || design.title}
-                        loading={i === 0 ? 'eager' : 'lazy'}
-                        decoding="async"
-                        className="w-auto h-auto max-w-full max-h-[75vh] object-contain"
-                      />
+                      {i === 0 && design.preview?.thumb ? (
+                        // the hero is the motion. It plays while it is on screen
+                        // and pauses when it is not — never on load, never
+                        // under prefers-reduced-motion (PreviewClip handles both)
+                        <PreviewClip
+                          preview={design.preview}
+                          always
+                          className="aspect-[16/10] w-full"
+                        />
+                      ) : (
+                        <img
+                          src={shot.src}
+                          alt={shot.title || shot.caption || design.title}
+                          loading={i === 0 ? 'eager' : 'lazy'}
+                          decoding="async"
+                          className="w-auto h-auto max-w-full max-h-[75vh] object-contain"
+                        />
+                      )}
                     </div>
                     <figcaption className="mt-3 flex items-baseline justify-between gap-4 border-b border-ink/10 pb-3">
                       <span className="text-sm font-semibold text-ink">{shot.title || design.title}</span>

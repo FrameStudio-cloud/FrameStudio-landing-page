@@ -31,6 +31,7 @@ const About = lazy(() => import('./pages/About'))
 const Portfolio = lazy(() => import('./pages/Portfolio'))
 const Websites = lazy(() => import('./pages/Websites'))
 const Designs = lazy(() => import('./pages/Designs'))
+const Motion = lazy(() => import('./pages/Motion'))
 const ProjectDetail = lazy(() => import('./pages/ProjectDetail'))
 const DesignDetail = lazy(() => import('./pages/DesignDetail'))
 const Developers = lazy(() => import('./pages/Developers'))
@@ -85,6 +86,7 @@ export default function App() {
                 neither is read as a project called "websites" or "designs". */}
             <Route path="/portfolio/websites" element={<Websites />} />
             <Route path="/portfolio/designs" element={<Designs />} />
+            <Route path="/portfolio/motion" element={<Motion />} />
             <Route path="/portfolio/designs/:slug" element={<DesignDetail />} />
             <Route path="/portfolio/:slug" element={<ProjectDetail />} />
             <Route path="/developers" element={<Developers />} />

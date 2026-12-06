@@ -263,13 +263,33 @@ same way a project gets a card.
   is declared **before** `/portfolio/:slug` so it is not read as a project
   called "designs". `live_url` becomes the "See it on the page" link, opened in a
   new tab, and its host + path is the caption under the title.
-- `public/designs/*.png` are real captures of shipped sections, not mockups, and
-  they are what the seeded rows point at. `npm run designs:shot` rebuilds them
-  from a dev server (`SITE_URL=…`), forcing reduced motion so a scroll reveal
-  cannot be caught mid-fade, hiding the nav and the chat launcher, and
-  photographing one element: a `section` by index,
-  `[data-shot="service-console"]`, or `[data-invoice-document]`. Designs posted
-  from the dashboard point at Supabase Storage instead.
+- Media and motion are documented once, in `docs/motion.md`. The short version:
+  a row's `preview` holds **keys** (`mediaUrl()` in `src/lib/designs.js`
+  resolves them against `VITE_MEDIA_BASE`), `null` means the tile is a still and
+  behaves exactly as before, and there are three capture paths - section, scroll
+  film, upload.
+- Motion is opt-in per page: it must expose `window.__capture` (the
+  `capture-mode` skill in `framestudio-skills`). A page without it still gets its
+  still, so designs migrate one at a time. Captures land in
+  `public/designs/<slug>/`; `--upload` publishes them and prunes the previous
+  set.
+- Facet tags are lowercase and machine-facing: `motion`, `animation`,
+  `website-section`, `hero` (`FACET_TAGS` in `src/lib/designs.js`). They decide
+  which collections claim a piece and are never rendered as chips; everything
+  else in `tags` is a label (`Ceramics`, `Kenya`) and shows as written. The
+  distinction matters because tags are otherwise free text, and routing off free
+  text fails silently the first time someone types `Motion`.
+- `/portfolio/motion` lists rows that carry the `motion` facet **and** a card
+  clip. The tag is the curation, the clip is the fact - a film alone is not a
+  moving tile, and client work captured for its own page should not appear on a
+  showcase nobody curated.
+- The still is the clip's frame 0, so the og:image, the detail page's first
+  screen and the clip's poster are the same picture and cannot drift apart. A
+  card-clip capture replaces `screenshots[0]`; a film-only capture leaves it
+  alone, because a project's card image is curated.
+- A **film** is a scroll-through of the whole page, stored under `preview.film`
+  and shown once on the project detail page with a pause/replay control. It is
+  not a loop and never appears on a card.
 - New pieces are prerendered and added to `sitemap.xml` automatically.
   `prerender.js` reads published designs from the table, so publishing one is all
   it takes for the next build to include it.
@@ -929,8 +949,30 @@ react 19, react-dom 19, react-router-dom 7, gsap 3, lucide-react, motion (Framer
 - Hamburger button: `relative z-50` to stay clickable above overlay
 - Close animation: `gsap.to()` + `gsap.set()` instead of `timeline.reverse()` to avoid cleanup race condition
 
+## Motion capture
+
+Clips and films are produced by `scripts/design-capture.mjs`. The pipeline is
+documented end to end in `docs/motion.md`; the page-side contract is the
+`capture-mode` skill. The parts an agent needs before touching either:
+
+- `npm run capture:serve` is the local service the dashboard's Motion tab calls.
+  It runs the CLI in a child process and reports NDJSON progress, because a
+  capture needs a browser, ffmpeg and minutes - none of which a serverless
+  function has. `CAPTURE_TOKEN` (in `.env`) authenticates it; it binds to
+  127.0.0.1 and is never part of the build.
+- `POST /capture-file` is the manual path: the body is the video, the recipe is
+  in the query string. `--input` trims, crops to 16:10 and encodes with the same
+  manifest, prune and size guards as a page capture.
+- `--scroll` makes a film instead of a section clip. The page must expose
+  `__capture.scroll.length` and `seek({ y })`; the skill's
+  `references/page-motion.md` has the traps.
+- Publishing is not the pipeline's job. It writes `preview` and
+  `screenshots[0]` but never sets `published` - that stays a dashboard action,
+  guarded by `portfolio:publish`.
+
 ## Known Issues
 - Blog has no individual post pages — cards are self-contained
 - Contact form has no backend — just a submitted state toggle
 - Keel project lives at `C:\Users\Administrator\projects\keel` (separate repo)
 - Keel live at `https://keel.framestudio.co.ke`
+
