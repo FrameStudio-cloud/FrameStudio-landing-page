@@ -9,10 +9,10 @@ const CANONICAL = 'https://www.framestudio.co.ke/portfolio/motion'
 /**
  * The motion index — `/portfolio/motion`.
  *
- * A grid, not the designs spine, because the thing being shown is time rather
- * than composition: two columns give each clip enough width to read at a
- * glance, and the zig-zag of the spine would make the page about the layout
- * instead of the movement.
+ * A two-column grid, because the thing being shown is time rather than
+ * composition: the width gives each clip room to read at a glance. The designs
+ * index is a four-up grid of stills for the same reason — neither page is about
+ * its layout.
  *
  * What appears here is decided in the dashboard, not in this file: a piece
  * needs the `motion` facet tag *and* a clip. The tag is the curation; the clip

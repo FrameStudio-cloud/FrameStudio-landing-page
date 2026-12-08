@@ -168,13 +168,16 @@ export default function ProjectDetail() {
                 <div className="mt-6 space-y-8">
                   {project.screenshots.map((shot, i) => (
                     <figure key={i}>
-                      <div className="relative flex justify-center overflow-hidden rounded-2xl border border-ink/10 bg-cream">
+                      {/* the capture is the work, so it fills the column and
+                          keeps its own proportions — no fixed box, no height
+                          cap shrinking it back to a thumbnail */}
+                      <div className="relative overflow-hidden rounded-2xl border border-ink/10 bg-cream">
                         <img
                           src={shot.url}
                           alt={shot.title || shot.caption || project.title}
                           loading={i === 0 ? 'eager' : 'lazy'}
                           decoding="async"
-                          className="w-auto h-auto max-w-full max-h-[75vh] object-contain"
+                          className="block h-auto w-full"
                         />
                       </div>
                       <figcaption className="mt-3 flex items-baseline justify-between gap-4 border-b border-ink/10 pb-3">

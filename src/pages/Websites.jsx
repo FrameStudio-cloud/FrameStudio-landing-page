@@ -10,9 +10,9 @@ const CANONICAL = 'https://www.framestudio.co.ke/portfolio/websites'
  * The websites wall — `/portfolio/websites`.
  *
  * Whole builds only (`category = 'Websites'`), as screenshots with no furniture
- * around them. No spine here: the line belongs to the section pieces in
- * `/portfolio/designs`, where each one is a single moment worth a descent. A
- * site is a thing you recognise at a glance, so the wall is a grid you scan.
+ * around them. The section pieces live in `/portfolio/designs`, where the tiles
+ * are small and labelled; a site is a thing you recognise at a glance, so the
+ * wall has no labels until you hover.
  *
  * Deliberately unanimated: seven screenshots fading in as you scroll is a page
  * that flickers. The only motion is the caption arriving on hover.

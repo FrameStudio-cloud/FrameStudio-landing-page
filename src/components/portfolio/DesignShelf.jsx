@@ -11,8 +11,8 @@ import { useDesigns } from '../../lib/projects'
  * study, and the type sits on the image rather than under it.
  *
  * This is a sampler, not the index: the three most recent pieces, and a link to
- * `/portfolio/designs` where the whole set hangs on a spine. Two pages showing
- * every piece at full length would compete with each other.
+ * `/portfolio/designs` where the whole set is laid out as small cards. Two pages
+ * showing every piece at full length would compete with each other.
  *
  * Cards come from the dashboard (`kind = 'design'` in portfolio_projects).
  * There is no seed file: with nothing published the section returns null.
@@ -29,16 +29,6 @@ export default function DesignShelf() {
       <div className="mx-auto max-w-[1400px] px-6 md:px-10 lg:px-16">
         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-xl">
-            <p className="flex flex-wrap items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.22em] text-accent">
-              <span className="inline-block h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
-              Design
-              <span className="text-ink/25" aria-hidden="true">
-                /
-              </span>
-              <span className="text-ink/40">
-                {String(designs.length).padStart(2, '0')} pieces
-              </span>
-            </p>
             <h2 className="mt-5 font-display text-[2rem] font-semibold leading-[1.02] tracking-[-0.03em] text-ink text-balance md:text-4xl lg:text-[3.1rem]">
               Sections, on their <span className="accent-italic">own.</span>
             </h2>
@@ -53,7 +43,7 @@ export default function DesignShelf() {
               to="/portfolio/designs"
               className="group mt-5 inline-flex items-center gap-1.5 border-b border-ink/20 pb-1 font-mono text-[10px] uppercase tracking-[0.18em] text-ink transition-colors hover:border-accent hover:text-accent"
             >
-              All {designs.length} on the spine
+              All {designs.length} designs
               <ArrowRight
                 size={13}
                 aria-hidden="true"

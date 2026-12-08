@@ -4,7 +4,7 @@ import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { useDesigns } from '../lib/projects'
-import SpineEntry from '../components/portfolio/SpineEntry'
+import DesignCard from '../components/portfolio/DesignCard'
 import PageMeta from '../components/PageMeta'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -14,22 +14,21 @@ const CANONICAL = 'https://www.framestudio.co.ke/portfolio/designs'
 /**
  * The design index — `/portfolio/designs`.
  *
- * A spine, not a grid: single sections of real pages hung down a centre line,
- * alternating sides, one piece per rung. The shelf on `/portfolio` is the
- * sampler; this page is the whole set.
+ * A grid of small cards, four across on a laptop. The shelf on `/portfolio` is
+ * the sampler; this page is the whole set, so it is scanned rather than read —
+ * a piece is a capture, a name and one line, and the page it opens does the
+ * rest.
  *
  * The order is the dashboard's `sort_order` (see fetchPortfolio), so arranging
- * the line is a drag in the dashboard, not an edit here. It is deliberately not
- * chronological and the copy says so — the numbered rungs are there to give the
- * descent a shape, not to imply a timeline.
+ * the page is a drag in the dashboard, not an edit here. It is deliberately not
+ * chronological and the copy says so.
  */
 export default function Designs() {
   const { designs, loading } = useDesigns()
   const pageRef = useRef(null)
-  const listRef = useRef(null)
 
   // `designs.length` in the deps: the rows only exist once the read lands, and a
-  // reveal registered against an empty list would leave every row static.
+  // reveal registered against an empty list would leave every card static.
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined
 
@@ -39,22 +38,6 @@ export default function Designs() {
         { y: 20, opacity: 0 },
         { y: 0, opacity: 1, duration: 0.7, stagger: 0.08, ease: 'power3.out' },
       )
-
-      const rail = pageRef.current?.querySelector('[data-spine-rail]')
-      if (rail && listRef.current) {
-        // Drawn once, not scrubbed: a scrubbed line leaves the dots below the
-        // fold hanging on bare paper until the reader scrolls to them.
-        gsap.fromTo(
-          rail,
-          { scaleY: 0 },
-          {
-            scaleY: 1,
-            duration: 1.3,
-            ease: 'power2.out',
-            scrollTrigger: { trigger: listRef.current, start: 'top 90%', once: true },
-          },
-        )
-      }
 
       gsap.utils.toArray('[data-reveal]').forEach((el) => {
         gsap.fromTo(
@@ -131,7 +114,7 @@ export default function Designs() {
             data-hero
             className="mt-8 max-w-[18ch] font-display text-[2.4rem] font-semibold leading-[0.98] tracking-[-0.03em] text-ink text-balance sm:text-5xl lg:text-[4.1rem]"
           >
-            Design sections, hung on a <span className="accent-italic">line.</span>
+            Sections from the pages we <span className="accent-italic">shipped.</span>
           </h1>
 
           <div
@@ -139,9 +122,9 @@ export default function Designs() {
             className="mt-8 flex flex-col gap-5 border-t border-ink/10 pt-6 md:flex-row md:items-start md:justify-between"
           >
             <p className="max-w-xl text-[16px] leading-relaxed text-ink-soft">
-              Heroes, interfaces and documents, captured from the pages they shipped on. Arranged
-              by hand rather than by date — open any one to see the screens and the thinking
-              behind it.
+              Heroes, interfaces and documents, captured from the pages they ran on. Arranged by
+              hand rather than by date — open any one to see the screens and the thinking behind
+              it.
             </p>
             {!loading && count ? (
               <p className="shrink-0 font-mono text-[10px] uppercase tracking-[0.2em] text-ink/40 md:text-right">
@@ -152,50 +135,28 @@ export default function Designs() {
         </div>
       </header>
 
-      <section ref={listRef} className="pb-20 md:pb-28">
-        <div className="relative mx-auto max-w-[1280px] px-6 md:px-10 lg:px-16">
-          {/* One line for the whole page. Rows are positioned against it, never
-              the other way round, so an unexpectedly tall row cannot bow it. */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 left-10 w-px -translate-x-1/2 md:left-1/2"
-          >
-            <div data-spine-rail className="h-full w-px origin-top bg-ink/15" />
-          </div>
-
+      <section className="pb-20 md:pb-28">
+        <div className="mx-auto max-w-[1280px] px-6 md:px-10 lg:px-16">
           {loading ? (
-            <ol className="space-y-16 md:space-y-24" aria-hidden="true">
-              {[0, 1].map((i) => (
-                <li key={i} className="relative pl-10 md:pl-0">
-                  <div className="grid gap-6 md:grid-cols-2 md:gap-x-20 lg:gap-x-28">
-                    <div
-                      className={`aspect-[16/10] animate-pulse rounded-2xl bg-cream ${
-                        i % 2 === 0 ? 'md:col-start-2' : 'md:col-start-1'
-                      }`}
-                    />
-                    <div
-                      className={`space-y-3 md:pt-2 ${i % 2 === 0 ? 'md:col-start-1' : 'md:col-start-2'}`}
-                    >
-                      <div className="h-2.5 w-20 animate-pulse rounded-full bg-ink/[0.07]" />
-                      <div className="h-5 w-3/4 animate-pulse rounded-full bg-ink/[0.09]" />
-                      <div className="h-3 w-full animate-pulse rounded-full bg-ink/[0.06]" />
-                      <div className="h-3 w-2/3 animate-pulse rounded-full bg-ink/[0.06]" />
-                    </div>
-                  </div>
+            <ul
+              className="grid grid-cols-1 gap-x-5 gap-y-10 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
+              aria-hidden="true"
+            >
+              {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
+                <li key={i} className="space-y-3">
+                  <div className="aspect-[4/3] animate-pulse rounded-xl bg-cream" />
+                  <div className="h-3.5 w-3/4 animate-pulse rounded-full bg-ink/[0.09]" />
+                  <div className="h-2.5 w-full animate-pulse rounded-full bg-ink/[0.06]" />
+                  <div className="h-2 w-1/3 animate-pulse rounded-full bg-ink/[0.06]" />
                 </li>
               ))}
-            </ol>
+            </ul>
           ) : count ? (
-            <ol className="space-y-16 md:space-y-24">
-              {designs.map((design, index) => (
-                <SpineEntry
-                  key={design.slug}
-                  design={design}
-                  index={index}
-                  imageSide={index % 2 === 0 ? 'right' : 'left'}
-                />
+            <ul className="grid grid-cols-1 gap-x-5 gap-y-10 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+              {designs.map((design) => (
+                <DesignCard key={design.slug} design={design} />
               ))}
-            </ol>
+            </ul>
           ) : (
             <div className="rounded-3xl border border-dashed border-ink/20 bg-cream px-6 py-16 text-center">
               <p className="font-display text-xl font-semibold text-ink">

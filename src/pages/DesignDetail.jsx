@@ -2,6 +2,7 @@ import { useParams, Link } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react'
 import { useDesigns } from '../lib/projects'
 import PageMeta from '../components/PageMeta'
+import DesignCard from '../components/portfolio/DesignCard'
 import PreviewClip from '../components/portfolio/PreviewClip'
 import { absoluteUrl, pageTitle } from '../lib/meta'
 
@@ -57,7 +58,13 @@ export default function DesignDetail() {
   }
 
   const index = designs.findIndex((d) => d.slug === design.slug)
-  const nextDesign = designs.length > 1 ? designs[(index + 1) % designs.length] : null
+  // The next eight pieces, starting with the one after this — two full rows of
+  // four on a laptop. Order is the dashboard's arrangement, so "more designs"
+  // means "next on the shelf", not "similar": there is no similarity signal to
+  // rank by, and inventing one would surface the same pieces first forever.
+  const others = designs.filter((d) => d.slug !== design.slug)
+  const startAt = others.length ? Math.max(index, 0) % others.length : 0
+  const recommended = [...others.slice(startAt), ...others.slice(0, startAt)].slice(0, 8)
   const screens =
     design.screens?.length > 0
       ? design.screens
@@ -156,39 +163,48 @@ export default function DesignDetail() {
                 <span className="h-px flex-1 bg-ink/10" />
               </div>
               <div className="mt-6 space-y-8">
-                {screens.map((shot, i) => (
-                  <figure key={`${shot.src}-${i}`}>
-                    <div className="relative flex justify-center overflow-hidden rounded-2xl border border-ink/10 bg-cream">
-                      {i === 0 && design.preview?.thumb ? (
-                        // the hero is the motion. It plays while it is on screen
-                        // and pauses when it is not — never on load, never
-                        // under prefers-reduced-motion (PreviewClip handles both)
-                        <PreviewClip
-                          preview={design.preview}
-                          always
-                          className="aspect-[16/10] w-full"
-                        />
-                      ) : (
-                        <img
-                          src={shot.src}
-                          alt={shot.title || shot.caption || design.title}
-                          loading={i === 0 ? 'eager' : 'lazy'}
-                          decoding="async"
-                          className="w-auto h-auto max-w-full max-h-[75vh] object-contain"
-                        />
+                {screens.map((shot, i) => {
+                  // A still fills the column: the capture is the work, so it is
+                  // shown as large as the page allows rather than fitted into a
+                  // fixed box (which left cream bands, then shrank the shot to
+                  // clear a height cap). The frame follows the image because the
+                  // image is width-driven — `h-auto` keeps its own proportions.
+                  const isClip = i === 0 && Boolean(design.preview?.thumb)
+
+                  return (
+                    <figure key={`${shot.src}-${i}`}>
+                      <div className="relative overflow-hidden rounded-2xl border border-ink/10 bg-cream">
+                        {isClip ? (
+                          // the hero is the motion. It plays while it is on screen
+                          // and pauses when it is not — never on load, never
+                          // under prefers-reduced-motion (PreviewClip handles both)
+                          <PreviewClip
+                            preview={design.preview}
+                            always
+                            className="aspect-[16/10] w-full"
+                          />
+                        ) : (
+                          <img
+                            src={shot.src}
+                            alt={shot.title || shot.caption || design.title}
+                            loading={i === 0 ? 'eager' : 'lazy'}
+                            decoding="async"
+                            className="block h-auto w-full"
+                          />
+                        )}
+                      </div>
+                      <figcaption className="mt-3 flex items-baseline justify-between gap-4 border-b border-ink/10 pb-3">
+                        <span className="text-sm font-semibold text-ink">{shot.title || design.title}</span>
+                        <span className="hidden sm:block text-[11px] uppercase tracking-[0.14em] text-ink/40">
+                          Fig. {String(i + 1).padStart(2, '0')}
+                        </span>
+                      </figcaption>
+                      {shot.caption && (
+                        <p className="mt-2 text-sm leading-relaxed text-ink-soft">{shot.caption}</p>
                       )}
-                    </div>
-                    <figcaption className="mt-3 flex items-baseline justify-between gap-4 border-b border-ink/10 pb-3">
-                      <span className="text-sm font-semibold text-ink">{shot.title || design.title}</span>
-                      <span className="hidden sm:block text-[11px] uppercase tracking-[0.14em] text-ink/40">
-                        Fig. {String(i + 1).padStart(2, '0')}
-                      </span>
-                    </figcaption>
-                    {shot.caption && (
-                      <p className="mt-2 text-sm leading-relaxed text-ink-soft">{shot.caption}</p>
-                    )}
-                  </figure>
-                ))}
+                    </figure>
+                  )
+                })}
               </div>
             </section>
 
@@ -303,21 +319,27 @@ export default function DesignDetail() {
             )}
           </article>
 
-          {nextDesign && (
-            <Link
-              to={`/portfolio/designs/${nextDesign.slug}`}
-              className="group mt-16 flex items-center justify-between border-t border-ink/15 pt-8 transition-colors"
-            >
-              <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-ink/40">
-                  Next piece
-                </p>
-                <p className="mt-2 font-display text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-ink group-hover:text-accent transition-colors">
-                  {nextDesign.title}
-                </p>
+          {recommended.length > 0 && (
+            <section className="mt-16 border-t border-ink/15 pt-10">
+              <div className="flex items-center gap-4">
+                <h2 className="font-mono text-[10px] uppercase tracking-[0.22em] text-ink/50">
+                  More designs
+                </h2>
+                <span className="h-px flex-1 bg-ink/10" />
+                <Link
+                  to="/portfolio/designs"
+                  className="inline-flex shrink-0 items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-ink/45 transition-colors hover:text-accent"
+                >
+                  All {designs.length}
+                  <ArrowRight size={12} aria-hidden="true" />
+                </Link>
               </div>
-              <ArrowRight size={24} className="group-hover:translate-x-1 transition-transform" />
-            </Link>
+              <ul className="mt-8 grid grid-cols-2 gap-x-5 gap-y-10 md:grid-cols-3 lg:grid-cols-4">
+                {recommended.map((piece) => (
+                  <DesignCard key={piece.slug} design={piece} headingLevel="h3" />
+                ))}
+              </ul>
+            </section>
           )}
 
           <div className="mt-16 border-t border-ink/10 pt-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
