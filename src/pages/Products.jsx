@@ -15,16 +15,22 @@ const CANONICAL = 'https://www.framestudio.co.ke/products'
  *
  * One product per row, full width, read left to right: number, name, what it
  * is, and the way in. A grid of cards was the obvious shape and the wrong one —
- * two cards side by side would put Keel and a product that does not exist yet
- * on equal footing, and the row is the honest unit when there are two things
- * rather than twelve.
+ * two cards side by side would put a product with a full site behind it on equal
+ * footing with a name and a status chip, and the row is the honest unit when
+ * there are two things rather than twelve.
  *
- * The live row is a link to the product page; the in-build row is not a link at
- * all, because a row that looks clickable and goes nowhere is the one thing a
- * page like this must never ship.
+ * Every live row is a link: internal (`to`) to a page on this site, external
+ * (`href`) to a product with its own domain, opened in a new tab. A row that is
+ * neither stays plain text, because a row that looks clickable and goes nowhere
+ * is the one thing a page like this must never ship.
  */
 function ProductRow({ product, index }) {
   const label = String(index + 1).padStart(2, '0')
+
+  // Shared, so an internal row and a product on its own domain cannot drift
+  // into two slightly different rows.
+  const rowClass =
+    'group -mx-4 grid gap-3 rounded-2xl px-4 py-8 transition-colors hover:bg-cream/70 focus-visible:bg-cream/70 md:grid-cols-12 md:items-baseline md:gap-8 md:py-11'
 
   const body = (
     <>
@@ -52,6 +58,7 @@ function ProductRow({ product, index }) {
             <span className="flex h-7 w-7 items-center justify-center rounded-full bg-ink text-paper transition-colors group-hover:bg-accent group-hover:text-ink">
               <ArrowUpRight size={14} aria-hidden="true" />
             </span>
+            {product.href ? <span className="sr-only"> (opens in a new tab)</span> : null}
           </span>
         ) : (
           <span className="inline-flex items-center gap-2 rounded-full border border-ink/15 px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.18em] text-ink/45">
@@ -65,11 +72,12 @@ function ProductRow({ product, index }) {
 
   return (
     <li data-reveal className="border-t border-ink/10">
-      {product.live ? (
-        <Link
-          to={product.to}
-          className="group -mx-4 grid gap-3 rounded-2xl px-4 py-8 transition-colors hover:bg-cream/70 focus-visible:bg-cream/70 md:grid-cols-12 md:items-baseline md:gap-8 md:py-11"
-        >
+      {product.href ? (
+        <a href={product.href} target="_blank" rel="noopener noreferrer" className={rowClass}>
+          {body}
+        </a>
+      ) : product.to ? (
+        <Link to={product.to} className={rowClass}>
           {body}
         </Link>
       ) : (
@@ -130,7 +138,11 @@ export default function Products() {
         '@type': 'ListItem',
         position: index + 1,
         name: product.name,
-        ...(product.to ? { url: `https://www.framestudio.co.ke${product.to}` } : {}),
+        ...(product.to
+          ? { url: `https://www.framestudio.co.ke${product.to}` }
+          : product.href
+            ? { url: product.href }
+            : {}),
       })),
     },
   }
@@ -139,7 +151,7 @@ export default function Products() {
     <div ref={pageRef} className="bg-paper">
       <PageMeta
         title="Products we build and run ourselves | FrameStudio"
-        description="The software FrameStudio builds and runs itself: Keel, the shop dashboard, and RovK20, still in build. One product per row, nothing announced early."
+        description="The software FrameStudio builds and runs itself: Keel, the shop dashboard, and RovK20, a free invoice maker. One product per row, all of it live."
         path="/products"
       />
       <script type="application/ld+json">{JSON.stringify(listLd)}</script>
@@ -158,9 +170,9 @@ export default function Products() {
             className="mt-8 flex flex-col gap-5 border-t border-ink/10 pt-6 md:flex-row md:items-start md:justify-between"
           >
             <p className="max-w-xl text-[16px] leading-relaxed text-ink-soft">
-              Client work pays the studio; these are the products we own and run. Keel runs a
-              shop's counter today. RovK20 is the next one, and it stays on this shelf without a
-              page until it works.
+              Client work pays the studio; these are the products we own and run. Keel keeps a
+              shop's counter, stock and storefront in one place. RovK20 writes the invoice after
+              the sale. Both are live, and both are ours.
             </p>
             <p className="shrink-0 font-mono text-[10px] uppercase tracking-[0.2em] text-ink/40 md:text-right">
               {String(count).padStart(2, '0')} products

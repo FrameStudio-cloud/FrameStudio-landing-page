@@ -1,12 +1,13 @@
 import { Fragment, useEffect, useId, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown, ArrowUpRight } from 'lucide-react'
 
 /**
  * A nav item that opens a panel of links.
  *
- * Three kinds of child: a real page (`to`), one that is planned but not built
- * (`soon: true`), and a `group` name that decides which column the item lands in.
+ * Three kinds of child: a page in this app (`to`), one that is planned but not
+ * built (`soon: true`), and a product on its own domain (`href`, opened in a new
+ * tab). A `group` name decides which column the item lands in.
  *
  * Items without a group sit across the top of the panel; items with one are
  * bucketed into a column per group, in the order the groups first appear. That
@@ -93,64 +94,85 @@ export default function NavDropdown({ label, items, transparent }) {
 
   const firstTo = items[0]?.to
 
-  const renderItem = (item) => (
-    <Fragment key={item.to || item.label}>
-      {item.soon ? (
-        <div className="flex items-start gap-3 rounded-xl px-3 py-2.5">
-          <span className="min-w-0">
-            <span className="block font-display text-[14px] font-semibold tracking-[-0.01em] text-ink/45">
-              {item.label}
-            </span>
-            {item.desc ? (
-              <span className="mt-0.5 block text-[12px] leading-snug text-ink/30">{item.desc}</span>
+  const renderItem = (item) => {
+    // One body, three wrappers: an internal route, a product on its own
+    // domain, or a "Soon" row that is deliberately not a link at all.
+    const inner = (
+      <span className="flex items-start gap-2">
+        {/* A fixed slot, empty for items without a mark, so every label
+            and description starts on the same left edge. */}
+        <span
+          className="mt-[3px] flex h-4 w-4 shrink-0 items-center justify-center"
+          aria-hidden="true"
+        >
+          {item.icon ? (
+            <img
+              src={item.icon}
+              alt=""
+              width={16}
+              height={16}
+              className="h-4 w-4 object-contain"
+            />
+          ) : null}
+        </span>
+
+        <span className="min-w-0">
+          <span className="flex items-center gap-2 font-display text-[14px] font-semibold tracking-[-0.01em] text-ink">
+            {item.label}
+            {item.to === location.pathname ? (
+              <span className="h-1 w-1 rounded-full bg-accent" aria-hidden="true" />
+            ) : null}
+            {item.href ? (
+              <ArrowUpRight size={12} aria-hidden="true" className="shrink-0 text-ink/30" />
             ) : null}
           </span>
-          <span className="ml-auto mt-0.5 shrink-0 rounded-full border border-ink/10 px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.16em] text-ink-faint">
-            Soon
-          </span>
-        </div>
-      ) : (
-        <Link
-          to={item.to}
-          ref={item.to === firstTo ? firstLinkRef : undefined}
-          className="group block rounded-xl px-3 py-2.5 transition-colors hover:bg-ink/[0.045] focus:bg-ink/[0.045] focus:outline-none"
-        >
-          <span className="flex items-start gap-2">
-            {/* A fixed slot, empty for items without a mark, so every label
-                and description starts on the same left edge. */}
-            <span
-              className="mt-[3px] flex h-4 w-4 shrink-0 items-center justify-center"
-              aria-hidden="true"
-            >
-              {item.icon ? (
-                <img
-                  src={item.icon}
-                  alt=""
-                  width={16}
-                  height={16}
-                  className="h-4 w-4 object-contain"
-                />
-              ) : null}
+          {item.desc ? (
+            <span className="mt-0.5 block text-[12px] leading-snug text-ink-faint">
+              {item.desc}
             </span>
+          ) : null}
+        </span>
+      </span>
+    )
 
+    return (
+      <Fragment key={item.href || item.to || item.label}>
+        {item.soon ? (
+          <div className="flex items-start gap-3 rounded-xl px-3 py-2.5">
             <span className="min-w-0">
-              <span className="flex items-center gap-2 font-display text-[14px] font-semibold tracking-[-0.01em] text-ink">
+              <span className="block font-display text-[14px] font-semibold tracking-[-0.01em] text-ink/45">
                 {item.label}
-                {item.to === location.pathname ? (
-                  <span className="h-1 w-1 rounded-full bg-accent" aria-hidden="true" />
-                ) : null}
               </span>
               {item.desc ? (
-                <span className="mt-0.5 block text-[12px] leading-snug text-ink-faint">
-                  {item.desc}
-                </span>
+                <span className="mt-0.5 block text-[12px] leading-snug text-ink/30">{item.desc}</span>
               ) : null}
             </span>
-          </span>
-        </Link>
-      )}
-    </Fragment>
-  )
+            <span className="ml-auto mt-0.5 shrink-0 rounded-full border border-ink/10 px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.16em] text-ink-faint">
+              Soon
+            </span>
+          </div>
+        ) : item.href ? (
+          <a
+            href={item.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group block rounded-xl px-3 py-2.5 transition-colors hover:bg-ink/[0.045] focus:bg-ink/[0.045] focus:outline-none"
+          >
+            {inner}
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
+        ) : (
+          <Link
+            to={item.to}
+            ref={item.to === firstTo ? firstLinkRef : undefined}
+            className="group block rounded-xl px-3 py-2.5 transition-colors hover:bg-ink/[0.045] focus:bg-ink/[0.045] focus:outline-none"
+          >
+            {inner}
+          </Link>
+        )}
+      </Fragment>
+    )
+  }
 
   return (
     <div

@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { Menu, X, ChevronDown } from 'lucide-react'
+import { Menu, X, ChevronDown, ArrowUpRight } from 'lucide-react'
 import LogoMark from './LogoMark'
 import NavDropdown from './NavDropdown'
 import { SERVICE_PAGES } from '../lib/servicePages'
@@ -50,8 +50,8 @@ const navItems = [
   },
   {
     // The studio's own products, as opposed to the work it does for clients.
-    // Each row on `/products` points at the product's own page; RovK20 has no
-    // page yet, so it is a `soon` child and can never become a 404.
+    // Keel has a page on this site; RovK20 lives on its own domain, so its
+    // child carries an `href` and opens in a new tab rather than routing.
     label: 'Products',
     to: '/products',
     children: [
@@ -67,9 +67,9 @@ const navItems = [
         icon: '/logos/keel-mark.png',
       },
       {
-        label: 'RovK20',
-        desc: 'Our second product, still in build',
-        soon: true,
+        href: 'https://rovk20.framestudio.co.ke',
+        label: 'RovK20 — invoice maker',
+        desc: 'Free A4 invoices, generated in the browser',
       },
     ],
   },
@@ -313,7 +313,24 @@ export default function Nav() {
                     <div className="overflow-hidden">
                       <ul className="pb-2">
                         {item.children.map((child) =>
-                          child.to ? (
+                          child.href ? (
+                            <li key={child.href}>
+                              <a
+                                href={child.href}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="mobile-link flex min-h-[44px] items-center gap-2 border-t border-paper/[0.07] text-[15px] leading-snug text-paper/60 transition-colors hover:text-paper"
+                              >
+                                {child.label}
+                                <ArrowUpRight
+                                  size={13}
+                                  aria-hidden="true"
+                                  className="shrink-0 text-paper/30"
+                                />
+                                <span className="sr-only"> (opens in a new tab)</span>
+                              </a>
+                            </li>
+                          ) : child.to ? (
                             <li key={child.to}>
                               <NavLink
                                 to={child.to}

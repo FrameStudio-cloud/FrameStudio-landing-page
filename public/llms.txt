@@ -23,8 +23,9 @@ notice — always quote the page rather than this file.
 
 ## Products
 
-- [Products](https://www.framestudio.co.ke/products): the studio's own software, one product per row. Keel is live; RovK20 is in build and has no page yet.
+- [Products](https://www.framestudio.co.ke/products): the studio's own software, one product per row. Keel and RovK20 are both live.
 - [Keel](https://www.framestudio.co.ke/keel): the studio's own shop dashboard — sales, stock, invoices and an M-Pesa till, with an assistant that answers from real numbers.
+- [RovK20](https://rovk20.framestudio.co.ke): a free, no-login invoice maker — eight print-ready A4 templates, PDF out, everything stored in the visitor's browser.
 - [cite-ui](https://www.framestudio.co.ke/developers): open-source React component library, MIT licensed.
 
 ## Reference
