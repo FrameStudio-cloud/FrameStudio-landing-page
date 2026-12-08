@@ -32,7 +32,7 @@ change the site accent, change `:root`. To run a route on a challenger, add a
 
 Rules that keep it from looking cheap:
 
-- The accent is for: primary buttons, active nav, eyebrows, stat suffixes, one
+- The accent is for: primary buttons, active nav, stat suffixes, one
   italic word per headline, hover on dark links. Never body copy, never a large
   fill outside a button.
 - On cream/paper, an accent-coloured word is too low-contrast. Use
@@ -48,11 +48,31 @@ Rules that keep it from looking cheap:
 | Display | Bricolage Grotesque | `font-display` (600) | h1, h2, card titles, wordmarks |
 | Editorial accent | Instrument Serif *italic* | `accent-italic` | one word inside a display headline, pull quotes |
 | Body / UI | General Sans | `font-sans` (root, via Layout) | paragraphs, buttons, forms |
-| Labels / data | Space Mono | `font-mono`, uppercase + `tracking-[0.22em]` | eyebrows, stats, tags, hex codes, legal micro-copy |
+| Labels / data | Space Mono | `font-mono`, uppercase + `tracking-[0.22em]` | breadcrumbs, section headings, stats, tags, hex codes, legal micro-copy |
 
 Headline recipe: `font-display font-semibold tracking-[-0.03em] leading-[1.02]`
 with one `<span className="accent-italic">word</span>` in it. More than one
 italic word per headline cancels the charm.
+
+**No eyebrows. Ever.** No small mono, uppercase label sitting above an `h1` or
+`h2` — not "What we do", not "Recent website builds", not "Running live, right
+now", not "Nairobi / Websites · Bots · Dashboards", not a kicker with an accent
+dot beside it. The headline does that job; a label above it is the tell of a
+template, and every one of them has been deleted from this repo. If a section
+needs naming, name it in the headline or say it in the lead line under it.
+
+A small mono label is correct in exactly four places, and nowhere else:
+
+- a **breadcrumb** — a link back to the parent (`The work / Design`, `Services`),
+- a **section heading with no headline under it** — `Screens`, `The system`,
+  `More designs`, `Contact info`, the footer column headings,
+- a **chapter number on `/keel`**, where the label under the number names the
+  chapter,
+- **inside an artefact** — a card's meta row (type · year), a UI mock, the
+  invoice, the chat panel, a chart axis.
+
+Everything else is a regression: if a new section feels flat, fix the headline
+or the layout, do not add a label over it.
 
 Fonts load in `index.html` from Fontshare (General Sans) and Google Fonts (the
 other three). Satoshi is gone; if you see `font-['Satoshi']` anywhere, it is a
@@ -169,8 +189,8 @@ it fails a test suite. The prerender guard is the exception — it fails the bui
   `Service` + `FAQPage` + `BreadcrumbList`; `/faq` `FAQPage`; each journal post
   `BlogPosting`; each portfolio project and design `CreativeWork`; `/about`
   `AboutPage`; `/contact` `ContactPage`; `/keel` `SoftwareApplication`; `/portfolio`
-  and `/blog` `CollectionPage` + `ItemList`; the design
-  spine `/portfolio/designs` and the websites wall `/portfolio/websites` the same.
+  and `/blog` `CollectionPage` + `ItemList`; the designs
+  index `/portfolio/designs` and the websites wall `/portfolio/websites` the same.
   Blog and portfolio schema is built from the dashboard row, so a missing field is
   a broken payload to fix in the dashboard, not in the JSX.
 - **The four policy pages and `/pricing` carry no JSON-LD on purpose.** A legal
@@ -215,7 +235,7 @@ It prints only problems. An empty report is the pass — plus the prerender's ow
 | `/about` | About | `src/pages/About.jsx` |
 | `/portfolio` | Portfolio | `src/pages/Portfolio.jsx` — project grid + the design shelf (see below) |
 | `/portfolio/websites` | Websites | `src/pages/Websites.jsx` — the wall (see below) |
-| `/portfolio/designs` | Designs | `src/pages/Designs.jsx` — the spine (see below) |
+| `/portfolio/designs` | Designs | `src/pages/Designs.jsx` — the small-card grid (see below) |
 | `/portfolio/designs/:slug` | Design Detail | `src/pages/DesignDetail.jsx` — declared before `/portfolio/:slug` |
 | `/portfolio/:slug` | Project Detail | `src/pages/ProjectDetail.jsx` |
 | `/developers` | Developers | `src/pages/Developers.jsx` — cite-ui showcase (see below) |
@@ -241,8 +261,10 @@ same way a project gets a card.
 - **The dashboard is the source of truth.** Designs live in `portfolio_projects`
   with `kind = 'design'` (a whole build stays `kind = 'project'`), so posting one
   uses the same editor as a project: cover, screens, palette, type, story. In the
-  dashboard the field is **Entry type**, and its switch changes the category list
-  (`Hero/Section/Interface/Document`).
+  dashboard the field is **Entry type**, and its switch changes the category field
+  from a fixed list to a free-text **Section type** (`Hero`, `Section`,
+  `Interface`, `Document`, `Footer` are only suggestions — type your own and the
+  card label follows).
 - `src/lib/projects.js` reads the table **once** and splits the rows, so the page
   never makes two round trips for one list; `useDesigns()` serves the shelf and
   the detail page.
@@ -256,13 +278,23 @@ same way a project gets a card.
   project cards on purpose (thumbnail, name, way in); the type chip sits on the
   image because the unit is smaller, not because it is a different website.
   **It shows three pieces and links to `/portfolio/designs`** for the rest. The
-  shelf is the sampler; showing everything here and again on the spine would make
-  two pages compete for the same list.
+  shelf is the sampler; showing everything here and again on `/portfolio/designs`
+  would make two pages compete for the same list.
 - `src/pages/DesignDetail.jsx` — `/portfolio/designs/:slug`. Same skeleton as
-  ProjectDetail: header → screens → the system → the thinking → next. The route
-  is declared **before** `/portfolio/:slug` so it is not read as a project
-  called "designs". `live_url` becomes the "See it on the page" link, opened in a
-  new tab, and its host + path is the caption under the title.
+  ProjectDetail: header → screens → the system → the thinking → **more designs**.
+  The close is eight other pieces in a two-row grid of four (the `DesignCard` the
+  index uses, at `h3`), ordered by the dashboard's arrangement starting after the
+  current piece — there is no similarity signal, so it does not pretend to
+  recommend. The route is declared **before** `/portfolio/:slug` so it is not read
+  as a project called "designs". `live_url` becomes the "See it on the page" link,
+  opened in a new tab, and its host + path is the caption under the title.
+- **Screens fill the column.** The capture is the work, so the image is
+  width-driven (`w-full h-auto`) and the frame follows it — no fixed box, no
+  `max-h` cap shrinking a wide shot into a thumbnail with cream either side. This
+  is the opposite of the card crop, and deliberately so: a card is judged at a
+  glance, a detail page is where the section is read. A full-page capture taller
+  than the viewport will run long, which is the honest trade. The same rule is in
+  `ProjectDetail.jsx`.
 - Media and motion are documented once, in `docs/motion.md`. The short version:
   a row's `preview` holds **keys** (`mediaUrl()` in `src/lib/designs.js`
   resolves them against `VITE_MEDIA_BASE`), `null` means the tile is a still and
@@ -299,51 +331,51 @@ same way a project gets a card.
 - Empty is fine. With no entries the section returns `null` rather than
   rendering a heading over nothing.
 
-## Designs Spine (`/portfolio/designs`)
+## Designs Index (`/portfolio/designs`)
 
-The full index of design pieces, as a centre spine with one piece per rung and
-the sides alternating — image on the rail, words across it. It replaced the idea
-of a second card grid: a design is a single section, and a line gives each one a
-moment that a 3-up grid flattens away.
+The full index of design pieces, as a grid of **small cards**: four across on a
+laptop, three at `md`, two at `sm`, one on a phone. It replaced the centre spine
+— a design is one section, there are a lot of them, and the spine spent a whole
+screen on each. The card is for choosing, not for reading.
 
-- `src/pages/Designs.jsx` — hero, spine, close. `src/components/portfolio/SpineEntry.jsx`
-  — one rung: the image column, the words column, the bullet on the line.
-- **The rail is one element, positioned once.** It sits on the container's centre
-  line (`left-1/2`, 1px, `ink/15`) and every row is a two-column grid whose halves
-  end and start at it. Nothing is measured, so a tall entry or a `contain` crop
-  cannot bow the line. Below `md` the same line moves to `left-10` and the rows
-  stack with `pl-10`; the bullet sits at `left-4` inside the row, which is the
-  same 40px. Move one and the other must move with it — they are two numbers
-  pretending to be one.
+- `src/pages/Designs.jsx` — hero, grid, close. `src/components/portfolio/DesignCard.jsx`
+  — one tile: capture, name, one line of excerpt, year.
+- **Four is the ceiling.** `lg:grid-cols-4` inside the 1280 column is ~273px per
+  card, which is the smallest a 4:3 capture of a page still reads at. Do not
+  push to five, and do not widen the container to buy more room — the cards stop
+  being small and the page becomes a second `/portfolio`.
+- **The card carries only what you use to choose**: the image, the title, the
+  excerpt (two lines, clamped), and a muted mono line with the type and year. The
+  palette, fonts, screens and story belong to the piece's own page. The type is
+  *not* a chip on the image at this size — a floating label four-up turns into a
+  row of identical pills.
 - **Order is the dashboard's `sort_order`**, then `date desc`, straight from
   `fetchPortfolio()`. It is not chronological and the copy says "arranged by hand
-  rather than by date". Reordering the spine is a drag in the dashboard; there is
+  rather than by date". Reordering the grid is a drag in the dashboard; there is
   no local list to edit.
-- **No shuffle.** It was considered and dropped: randomising on the client would
+- **No shuffle, no numbered rungs.** Numbering was the spine's device for giving
+  the descent a shape; in a grid it is noise, and randomising on the client would
   reorder the page after hydration and disagree with the prerendered HTML and the
-  `ItemList` order. If randomness ever comes back, it has to be seeded, and the
-  copy has to admit it.
-- The index chips (`01`, `02`…) give the descent a shape; they are not dates.
-- The rail draws itself once when the list enters (`scaleY`, `once: true`), not
-  scrubbed to scroll — a scrubbed line leaves bullets below the fold hanging on
-  bare paper. Rows are `data-reveal`; under `prefers-reduced-motion` the line is
-  simply full and every row renders at final state, which is what the prerender
-  captures.
-- **Both states have to look deliberate**: loading is the rail plus two skeleton
-  rungs, and an empty table is an `<h1>` with a "Nothing on the shelf yet" block —
+  `ItemList` order.
+- A `contain` crop stays letterboxed on cream and keeps its still; a clipped
+  piece plays on hover through `PreviewClip`, one tile at a time. Cards are
+  `data-reveal`; under `prefers-reduced-motion` every card renders at final
+  state, which is what the prerender captures.
+- **Both states have to look deliberate**: loading is a grid of eight skeleton
+  tiles, and an empty table is an `<h1>` with a "Nothing on the shelf yet" block —
   the `<h1>` stays because `prerender.js` fails a route without one.
 - Head tags: own title, description, canonical, and `CollectionPage` + `ItemList`
   built from the same array that is on screen. No per-page `og:*`.
 - Reached from the **Portfolio dropdown** (Work / Websites / Designs), from the
-  shelf's "All N on the spine" link, and from the back link on every design
-  detail page.
+  shelf's "All N designs" link, and from the back link on every design detail
+  page.
 
 ## Websites Wall (`/portfolio/websites`)
 
 Whole builds (`category = 'Websites'`) as an image wall: no cards, no borders, no
 padding — the screenshot is the object. The words arrive on hover, the way a
-gallery label does. The 4 section pieces are **not** here; they are the spine.
-Nothing on this page is a sequence, so it is a grid, deliberately.
+gallery label does. The 4 section pieces are **not** here; they are the designs
+index. Nothing on this page is a sequence, so it is a grid, deliberately.
 
 - `src/pages/Websites.jsx` (header, wall, loading, empty, close) +
   `src/components/portfolio/WallTile.jsx` (one tile).
@@ -450,7 +482,7 @@ Full contract, payload shape, the four traps and the change-a-price checklist:
 Reads as a studio, not a menu: breadth (capabilities), proof (live objects), then three deep dives.
 
 - `src/lib/services.js` — the single source: `SERVICES`, `CAPABILITY_GROUPS`, `INTEGRATIONS`, `AI_WORK`, `PROCESS`. **No prices in this file.** A `page` slug on a service points at its own page; the page itself prints one figure (see below), and the **dashboard** owns the price list — see **Pricing** below and `docs/pricing.md`.
-- `src/components/services/` — `HeroDeck` (tilted cards + floating chips), `ServiceBento` (the 7/5/12 bento: label, headline, one line, and a DOM object), `ServiceConsole` (tablist → `DeviceFrame` / `BotChatDemo` / `DashboardPanel`), `CapabilityIndex` (icon rail + a mechanic card per group), `BrandWall` (the recognition wall, shared with the home page), `objects.jsx` (the shared `DottedGrid` / `FloatChip` / `StatBubble`). `IntegrationsOrbit.jsx` is no longer rendered — see its header.
+- `src/components/services/` — `HeroDeck` (tilted cards + floating chips), `ServiceBento` (the 7/5/12 bento: headline, one line, and a DOM object), `ServiceConsole` (tablist → `DeviceFrame` / `BotChatDemo` / `DashboardPanel`), `CapabilityIndex` (icon rail + a mechanic card per group), `BrandWall` (the recognition wall, shared with the home page), `objects.jsx` (the shared `DottedGrid` / `FloatChip` / `StatBubble`). `IntegrationsOrbit.jsx` is no longer rendered — see its header.
 - **The hub does not compete with its children.** Its `<title>` is deliberately not "Websites, WhatsApp bots and dashboards" — the three service pages own those phrases, and a hub targeting the same terms outranks them and starves both. Keep the hub's head tags at studio level.
 - `SERVICE_INDEX` in `Services.jsx` and the capability `href`s are built from the registry, so a row is never a link to a page that was renamed or never shipped. An item without a page keeps its in-page anchor.
 - **Only the demos sit behind tabs.** All written copy — promises, deliverables, exclusions — is in normal sections, because `prerender.js` captures the open tab and a crawler never sees the others.
@@ -508,7 +540,8 @@ footer, and the SEO row in `/services`' capability index.
 Rules that must survive edits:
 
 - **No section label above a section.** No "Why us ·" pills, no eyebrow with a
-  dot. The headline does that job; a label above it is the thing this page was
+  dot — see the global "No eyebrows" rule. The headline does that job; a label
+  above it is the thing this page was
   asked not to look like.
 - **No 3-up or 6-up feature cards.** Sections are a headline, one or two lines,
   and one object. If a section needs four bullet cards, the copy is wrong.
@@ -540,17 +573,19 @@ clients. One product per row, read left to right: number, name, one line, the
 way in.
 
 - `src/lib/products.js` is the list. A row exists only for something real:
-  Keel is live and links to `/keel`; RovK20 is in build and is **not a link**,
-  because a row that looks clickable and goes nowhere is the one thing this page
-  must never ship.
+  Keel is live and links to `/keel` (`to`); RovK20 is live on its own domain and
+  carries an absolute `href`, opened in a new tab. A row with neither stays plain
+  text, because a row that looks clickable and goes nowhere is the one thing this
+  page must never ship.
 - One row per product rather than a card grid: two cards side by side would put
-  a shipped product and an unbuilt one on equal footing.
+  a product with a full site behind it on equal footing with a name and a chip.
 - No prices here. Keel's plans live in `src/lib/keel.js` and the dashboard's
   price list owns the figures a customer reads; a copy here would be a second
   place to drift.
 - Reached from the **Products dropdown** in the nav (All products / Keel /
-  RovK20). RovK20 is a `soon` child, so it renders with a "Soon" chip and no
-  route — the nav cannot produce a 404.
+  RovK20). RovK20's child carries `href`, so `NavDropdown` and the mobile sheet
+  render it as an external `<a>` with a ↗ and an `sr-only` "(opens in a new tab)"
+  — it never routes, and it cannot produce a 404.
 - Prerendered and in `sitemap.xml` like every other marketing route, with
   `CollectionPage` + `ItemList` JSON-LD built from the same array on screen.
   An item with no URL simply omits `url`.
@@ -733,6 +768,30 @@ Gotchas:
   end-to-end payments are tested with Paystack's `/charge` test card instead of
   the hosted page.
 
+## Contact form (`/api/contact.js`)
+
+The form on `/contact` and the chat handoff both POST here. One request has two
+destinations, and neither is allowed to take the other down:
+
+| Destination | What it is | Where |
+|---|---|---|
+| **Dashboard row** | the record — markable read, annotatable, countable | `contact_messages` via the `submit_enquiry()` RPC, written first |
+| **Email** | the notification, so somebody hears now | Resend → `email.framestudio@gmail.com` |
+
+- The request fails (500) only when **both** fail. Otherwise the visitor gets
+  `200` with the row id, because telling someone "that did not send" about a
+  message that did is worse than a missing notification.
+- It writes through `submit_enquiry()`, which is `service_role`-only and
+  resolves the workspace itself — the table has **no insert policy**, so a
+  browser cannot post rows directly. The landing holds no workspace UUID.
+- Same env vars as the invoice API (`SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`)
+  — a submission needs no new configuration.
+- `package` (the chosen plan) and `services` (an array — a job is often more
+  than one thing) are separate fields. The form sends a list; a string with
+  commas, which is what the chat handoff posts, is split into one.
+- The enquiry is read in the dashboard at `/enquiries`.
+- `npm run dev:api` mounts this route, so a local submission writes a real row.
+
 ## Site Structure
 
 - `src/App.jsx` — BrowserRouter, Layout wrapper, 12 routes
@@ -757,6 +816,11 @@ without anyone landing on a 404.
 A child may carry a `group`. The panel prints one mono label above the first item
 of each run, which is how six service links read as two short lists instead of a
 menu board.
+
+A child with an `href` instead of a `to` is a product on its own domain (RovK20).
+Both the desktop panel and the mobile sheet render it as a real `<a>` opened in a
+new tab, with a ↗ and an `sr-only` "(opens in a new tab)", so it reads as leaving
+this site rather than as a broken route.
 
 Rules that must survive edits:
 
@@ -972,7 +1036,9 @@ documented end to end in `docs/motion.md`; the page-side contract is the
 
 ## Known Issues
 - Blog has no individual post pages — cards are self-contained
-- Contact form has no backend — just a submitted state toggle
+- Contact form posts to `/api/contact`, which emails the studio and files the
+  enquiry in the dashboard (`contact_messages`, read at `/enquiries`). Local dev
+  needs `npm run dev:api` for that endpoint to exist.
 - Keel project lives at `C:\Users\Administrator\projects\keel` (separate repo)
 - Keel live at `https://keel.framestudio.co.ke`
 

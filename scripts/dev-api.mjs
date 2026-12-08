@@ -30,6 +30,9 @@ const ROUTES = {
   // The site chat adapter, which streams. It needs `write` on the response shim
   // below; without it the whole answer would arrive at once.
   '/api/chat': 'chat.js',
+  // The contact form. Mounted so a local submission exercises the real thing:
+  // the dashboard row and the notification email, not a loopback stub.
+  '/api/contact': 'contact.js',
 }
 
 /**
