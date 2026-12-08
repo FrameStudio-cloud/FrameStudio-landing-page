@@ -121,11 +121,6 @@ export default function Developers() {
 
         <div className="relative z-10 mx-auto grid max-w-[1400px] items-center gap-16 px-6 md:px-10 xl:grid-cols-[1.05fr_0.95fr] xl:gap-12 lg:px-16">
           <div>
-            <p data-hero className="mb-5 flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.22em] text-accent">
-              <span className="inline-block h-1.5 w-1.5 rounded-full bg-accent" />
-              cite-ui · open source
-            </p>
-
             <h1
               data-hero
               className="text-balance font-display text-[2.6rem] font-semibold leading-[0.98] tracking-[-0.03em] text-paper md:text-6xl lg:text-[4.1rem]"
@@ -243,10 +238,6 @@ export default function Developers() {
         <div className="relative mx-auto max-w-[1400px] px-6 md:px-10 lg:px-16">
           <div className="mb-10 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
             <div className="max-w-2xl" data-reveal>
-              <p className="mb-4 flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.22em] text-ink-soft">
-                <span className="inline-block h-1.5 w-1.5 rounded-full bg-accent" />
-                The lab
-              </p>
               <h2 className="text-balance font-display text-[2rem] font-semibold leading-[1.05] tracking-[-0.03em] text-ink md:text-4xl">
                 Poke it before you <span className="accent-italic">install it.</span>
               </h2>
@@ -332,10 +323,6 @@ export default function Developers() {
       <section className="bg-paper py-20 md:py-28">
         <div className="mx-auto grid max-w-[1400px] gap-14 px-6 md:px-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20 lg:px-16">
           <div data-reveal className="lg:sticky lg:top-28 lg:self-start">
-            <p className="mb-4 flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.22em] text-ink-soft">
-              <span className="inline-block h-1.5 w-1.5 rounded-full bg-accent" />
-              The argument
-            </p>
             <h2 className="text-balance font-display text-[2rem] font-semibold leading-[1.05] tracking-[-0.03em] text-ink md:text-4xl">
               Another component library? Here is the <span className="accent-italic">argument.</span>
             </h2>
@@ -378,9 +365,6 @@ export default function Developers() {
 
         <div className="relative z-10 mx-auto max-w-[1400px] px-6 md:px-10 lg:px-16">
           <div className="mb-12 max-w-2xl" data-reveal>
-            <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.22em] text-accent">
-              The team
-            </p>
             <h2 className="text-balance font-display text-[2rem] font-semibold leading-[1.05] tracking-[-0.03em] text-paper md:text-4xl">
               Small on purpose. <span className="accent-italic text-accent">Open by default.</span>
             </h2>
@@ -452,10 +436,6 @@ export default function Developers() {
       <section className="bg-cream py-20 md:py-28">
         <div className="mx-auto max-w-[1400px] px-6 md:px-10 lg:px-16">
           <div className="mx-auto max-w-2xl text-center" data-reveal>
-            <p className="mb-4 flex items-center justify-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.22em] text-ink-soft">
-              <span className="inline-block h-1.5 w-1.5 rounded-full bg-accent" />
-              Take it apart
-            </p>
             <h2 className="text-balance font-display text-[2rem] font-semibold leading-[1.05] tracking-[-0.03em] text-ink md:text-4xl">
               Break it. Tell us what is <span className="accent-italic">missing.</span>
             </h2>

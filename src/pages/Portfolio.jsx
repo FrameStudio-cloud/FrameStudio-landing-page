@@ -96,11 +96,7 @@ export default function Portfolio() {
         <div className="absolute inset-0 bg-[radial-gradient(90%_120%_at_50%_0%,#1a0e0a_0%,#0b0b0b_60%)]" />
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[380px] bg-accent/[0.12] rounded-full blur-[140px]" />
         <div className="relative z-10 max-w-[1400px] mx-auto px-6 md:px-10 lg:px-16 text-center">
-          <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-accent flex items-center justify-center gap-2.5">
-            <span className="inline-block w-1.5 h-1.5 rounded-full bg-accent" />
-            The FrameStudio Work
-          </p>
-          <h1 className="mt-5 font-display text-[2.6rem] md:text-6xl lg:text-[4.6rem] font-semibold text-paper tracking-[-0.03em] leading-[0.95] text-balance">
+          <h1 className="font-display text-[2.6rem] md:text-6xl lg:text-[4.6rem] font-semibold text-paper tracking-[-0.03em] leading-[0.95] text-balance">
             Work built for real, <br className="hidden md:block" /> built <span className="accent-italic text-accent">properly.</span>
           </h1>
           <p className="text-paper/55 text-lg max-w-2xl mx-auto mt-6 leading-relaxed">

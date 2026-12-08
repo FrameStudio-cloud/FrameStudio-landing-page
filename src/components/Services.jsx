@@ -95,10 +95,6 @@ export default function Services() {
 
       <div className="relative z-10 max-w-[1400px] mx-auto px-6 md:px-10 lg:px-16">
         <div ref={headerRef} className="max-w-2xl">
-          <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-ink/45 mb-5 flex items-center gap-2.5">
-            <span className="inline-block w-1.5 h-1.5 rounded-full bg-ink/30" />
-            What we do
-          </p>
           <h2 className="font-display text-[2rem] md:text-4xl lg:text-[3.25rem] font-semibold text-ink tracking-[-0.03em] leading-[1.02] text-balance">
             What we <span className="accent-italic">build</span>
           </h2>

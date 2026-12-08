@@ -54,10 +54,6 @@ export default function CTA() {
 
       <div className="relative z-10 max-w-[1400px] mx-auto px-6 md:px-10 lg:px-16">
         <div ref={contentRef} className="max-w-2xl mx-auto text-center">
-          <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-accent mb-5 flex items-center justify-center gap-2.5">
-            <span className="inline-block w-1.5 h-1.5 rounded-full bg-accent" />
-            Let's build
-          </p>
           <h2 className="font-display text-[2rem] md:text-4xl lg:text-[3.5rem] font-semibold text-paper tracking-[-0.03em] leading-[1.0] text-balance">
             Ready to transform your <span className="accent-italic text-accent">business?</span>
           </h2>

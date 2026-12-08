@@ -27,7 +27,6 @@ export default function Hero() {
   const sectionRef = useRef(null)
   const textRef = useRef(null)
   const decorRef = useRef(null)
-  const eyebrowRef = useRef(null)
   const headlineRef = useRef(null)
   const subtitleRef = useRef(null)
   const ctaRef = useRef(null)
@@ -36,14 +35,9 @@ export default function Hero() {
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({ defaults: { ease: 'power3.out' } })
 
-      tl.fromTo(eyebrowRef.current,
-        { y: 16, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.6 }
-      )
-      .fromTo(headlineRef.current,
+      tl.fromTo(headlineRef.current,
         { y: 60, opacity: 0 },
-        { y: 0, opacity: 1, duration: 1 },
-        '-=0.3'
+        { y: 0, opacity: 1, duration: 1 }
       )
       .fromTo(subtitleRef.current,
         { y: 30, opacity: 0 },
@@ -82,15 +76,6 @@ export default function Hero() {
       <div className="relative z-10 max-w-[1400px] mx-auto px-6 md:px-10 lg:px-16 min-h-[100dvh] flex items-center pt-16 md:pt-[72px] pb-24 md:pb-28">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 w-full items-center py-10 md:py-16">
           <div ref={textRef} className="lg:col-span-7">
-            <p
-              ref={eyebrowRef}
-              className="font-mono text-[11px] uppercase tracking-[0.22em] text-accent flex items-center gap-2.5 mb-6"
-            >
-              <span className="inline-block w-1.5 h-1.5 rounded-full bg-accent shrink-0" />
-              <span className="sm:hidden">Nairobi / Kenya</span>
-              <span className="hidden sm:inline">Nairobi <span className="text-paper/25">/</span> Websites · Bots · Dashboards</span>
-            </p>
-
             <h1
               ref={headlineRef}
               className="font-display text-[2.6rem] sm:text-5xl md:text-6xl lg:text-[4.6rem] font-semibold text-paper leading-[0.94] tracking-[-0.03em] text-balance"

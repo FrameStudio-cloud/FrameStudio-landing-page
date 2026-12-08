@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, ExternalLink, Plus, Globe, Bot, BarChart3 } from 'lucide-react'
+import { ArrowRight, ExternalLink, Plus, Bot } from 'lucide-react'
 import { SERVICES } from '../../lib/services'
 import { StatBubble } from './objects'
 
@@ -14,8 +14,6 @@ import { StatBubble } from './objects'
  * The objects are DOM, not screenshots, for the same reason the demos are: they
  * cannot show a product we have not built.
  */
-
-const ICONS = { Globe, Bot, BarChart3 }
 
 function WebsitesObject() {
   return (
@@ -119,7 +117,6 @@ const SPAN = { websites: 'lg:col-span-7', bots: 'lg:col-span-5', dashboards: 'lg
 const THEME = {
   websites: {
     card: 'bg-cream',
-    eyebrow: 'text-ink/45',
     head: 'text-ink',
     line: 'text-ink-soft',
     rule: 'border-ink/10 text-ink/70 hover:text-accent',
@@ -127,7 +124,6 @@ const THEME = {
   },
   bots: {
     card: 'bg-ink',
-    eyebrow: 'text-paper/40',
     head: 'text-paper',
     line: 'text-paper/50',
     rule: 'border-paper/20 text-paper/80 hover:text-accent',
@@ -135,7 +131,6 @@ const THEME = {
   },
   dashboards: {
     card: 'bg-cream',
-    eyebrow: 'text-ink/45',
     head: 'text-ink',
     line: 'text-ink-soft',
     rule: 'border-ink/10 text-ink/70 hover:text-accent',
@@ -148,7 +143,6 @@ export default function ServiceBento() {
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
       {SERVICES.map((service) => {
         const Object = OBJECTS[service.id]
-        const Icon = ICONS[service.icon]
         const theme = THEME[service.id]
         const wide = service.id === 'dashboards'
 
@@ -162,11 +156,7 @@ export default function ServiceBento() {
           >
             <div className={`flex items-start justify-between gap-4 ${wide ? 'lg:col-span-5' : ''}`}>
               <div className="min-w-0">
-                <p className={`flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] ${theme.eyebrow}`}>
-                  <Icon size={12} aria-hidden="true" />
-                  {service.name}
-                </p>
-                <h2 className={`mt-3 font-display text-2xl font-semibold leading-[1.05] tracking-[-0.02em] text-balance md:text-[2rem] ${theme.head}`}>
+                <h2 className={`font-display text-2xl font-semibold leading-[1.05] tracking-[-0.02em] text-balance md:text-[2rem] ${theme.head}`}>
                   {service.headline}
                 </h2>
                 <p className={`mt-2 max-w-[42ch] text-sm leading-relaxed ${theme.line}`}>

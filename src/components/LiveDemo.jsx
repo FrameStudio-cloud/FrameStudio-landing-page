@@ -318,11 +318,7 @@ export default function LiveDemo() {
       <div className="relative z-10 max-w-[1400px] mx-auto px-6 md:px-10 lg:px-16">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 lg:items-end">
           <div className="lg:col-span-7">
-            <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-accent flex items-center gap-2.5">
-              <span className="inline-block w-1.5 h-1.5 rounded-full bg-accent" />
-              Running live, right now
-            </p>
-            <h2 className="mt-5 font-display text-[2.6rem] md:text-6xl lg:text-[4rem] font-semibold text-paper tracking-[-0.035em] leading-[0.95] text-balance">
+            <h2 className="font-display text-[2.6rem] md:text-6xl lg:text-[4rem] font-semibold text-paper tracking-[-0.035em] leading-[0.95] text-balance">
               Watch a shop <span className="accent-italic text-accent">run.</span>
             </h2>
           </div>

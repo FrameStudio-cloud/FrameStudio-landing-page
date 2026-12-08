@@ -154,11 +154,7 @@ export default function Blog() {
         <div className="absolute inset-0 bg-[radial-gradient(90%_120%_at_50%_0%,#1a0e0a_0%,#0b0b0b_60%)]" />
         <div className="absolute top-0 right-1/4 w-[600px] h-[380px] bg-accent/[0.12] rounded-full blur-[140px]" />
         <div className="relative z-10 max-w-[1400px] mx-auto px-6 md:px-10 lg:px-16">
-          <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-accent flex items-center gap-2.5">
-            <span className="inline-block w-1.5 h-1.5 rounded-full bg-accent" />
-            The FrameStudio Journal
-          </p>
-          <h1 className="mt-5 font-display text-[3rem] md:text-7xl lg:text-[5.4rem] font-semibold text-paper tracking-[-0.04em] leading-[0.9]">
+          <h1 className="font-display text-[3rem] md:text-7xl lg:text-[5.4rem] font-semibold text-paper tracking-[-0.04em] leading-[0.9]">
             Notes from
             <br />
             the <span className="accent-italic text-accent">build.</span>
@@ -241,10 +237,7 @@ export default function Blog() {
                   />
                 </Link>
                 <div className="flex flex-col justify-center lg:col-span-5">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-accent">
-                    Cover story
-                  </p>
-                  <Link to={`/blog/${featured.slug}`} className="group mt-4 block">
+                  <Link to={`/blog/${featured.slug}`} className="group block">
                     <h2 className="font-display text-3xl sm:text-4xl font-semibold leading-[1.04] text-ink tracking-[-0.03em] transition-colors group-hover:text-accent">
                       {featured.title}
                     </h2>

@@ -91,10 +91,6 @@ export default function About() {
         <div className="absolute top-0 right-0 w-[600px] h-[400px] bg-accent/[0.1] rounded-full blur-[140px]" />
         <div className="relative z-10 max-w-[1400px] mx-auto px-6 md:px-10 lg:px-16">
           <div className="max-w-2xl">
-            <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-accent mb-5 flex items-center gap-2.5">
-              <span className="inline-block w-1.5 h-1.5 rounded-full bg-accent" />
-              About Frame Studio
-            </p>
             <h1 className="font-display text-[2.6rem] md:text-6xl lg:text-[4.2rem] font-semibold text-paper tracking-[-0.03em] leading-[0.98] text-balance">
               Technology should work for your <span className="accent-italic text-accent">business.</span>
             </h1>

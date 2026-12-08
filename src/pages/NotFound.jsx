@@ -31,11 +31,6 @@ export default function NotFound() {
         <div className="relative z-10 max-w-[1400px] mx-auto px-6 md:px-10 lg:px-16">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
             <div className="lg:col-span-7">
-              <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-accent flex items-center gap-2.5 mb-6">
-                <span className="inline-block w-1.5 h-1.5 rounded-full bg-accent shrink-0" />
-                Error 404
-              </p>
-
               <h1 className="font-display text-[2.6rem] sm:text-5xl md:text-6xl lg:text-[4.4rem] font-semibold text-ink leading-[0.96] tracking-[-0.03em] text-balance">
                 This page <span className="accent-italic">wandered</span> off
               </h1>

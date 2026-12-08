@@ -86,10 +86,6 @@ export default function FAQ() {
         <div className="absolute inset-0 bg-[radial-gradient(110%_90%_at_50%_0%,#1a0e0a_0%,#0b0b0b_55%)]" />
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[640px] h-[360px] bg-accent/[0.12] rounded-full blur-[140px]" />
         <div className="relative z-10 max-w-[1400px] mx-auto px-6 md:px-10 lg:px-16 text-center">
-          <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-accent mb-5 flex items-center justify-center gap-2.5">
-            <span className="inline-block w-1.5 h-1.5 rounded-full bg-accent" />
-            Questions
-          </p>
           <h1 className="font-display text-[2.6rem] md:text-6xl lg:text-[4.2rem] font-semibold text-paper tracking-[-0.03em] leading-[0.98] text-balance">
             Frequently asked <span className="accent-italic text-accent">questions</span>
           </h1>

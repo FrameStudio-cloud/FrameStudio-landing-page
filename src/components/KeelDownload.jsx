@@ -62,10 +62,6 @@ export default function KeelDownload() {
         <div className="grid items-center grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-6">
             <div ref={contentRef}>
-              <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-accent mb-5 flex items-center gap-2.5">
-                <span className="inline-block w-1.5 h-1.5 rounded-full bg-accent" />
-                Progressive Web App
-              </p>
               <h2 className="font-display text-[2rem] md:text-4xl lg:text-[2.75rem] font-semibold tracking-[-0.03em] leading-[1.02] text-paper text-balance">
                 Install Keel <span className="accent-italic text-accent">anywhere</span>
               </h2>

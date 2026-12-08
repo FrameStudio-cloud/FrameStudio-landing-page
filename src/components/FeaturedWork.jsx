@@ -52,10 +52,6 @@ export default function FeaturedWork() {
 
       <div className="relative z-10 max-w-[1400px] mx-auto px-6 md:px-10 lg:px-16">
         <div ref={headerWrapRef} className="text-center mb-16">
-          <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-accent mb-5 flex items-center justify-center gap-2.5">
-            <span className="inline-block w-1.5 h-1.5 rounded-full bg-accent" />
-            Recent website builds
-          </p>
           <h2 ref={headerRef} className="font-display text-[2rem] md:text-4xl lg:text-[3.25rem] font-semibold text-paper tracking-[-0.03em] leading-[1.02] text-balance">
             Websites built for <span className="accent-italic text-accent">Kenyan</span> businesses
           </h2>

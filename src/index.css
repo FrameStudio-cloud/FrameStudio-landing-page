@@ -45,6 +45,14 @@ body {
   border-radius: 4px;
 }
 
+/* A heading focused by script (a wizard moving you to the next step) is not
+   interactive: the ring belongs on controls, not on the sentence the user was
+   moved to read. Attribute + pseudo-class beats the `:where()` rule above. */
+[data-focus-heading]:focus-visible {
+  outline: none;
+  border-radius: 0;
+}
+
 /* ---------------------------------------------------------------------------
    Form controls
    A dark-mode OS or a password manager can restyle inputs behind our backs:
